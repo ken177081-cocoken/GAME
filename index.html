@@ -1,1080 +1,645 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海戰棋・彩虹灣大作戰</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="海戰棋">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#9fdcff">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>我的著色本</title>
+<meta name="claude:search" content="線上著色畫遊戲。首頁有 20 張原創線稿可以挑選，例如小龍、雨傘蝙蝠、茶杯貓、機器人、鯨魚、城堡與熊貓。玩家用色鉛筆、彩色筆、填滿與橡皮擦上色，可復原、放大，每張圖的進度分開自動儲存，首頁縮圖會顯示畫到哪裡。黃色桌面配白色畫紙。Coloring book, colouring pages game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=swap">
 <style>
-:root{
-  --ink:#24425c; --muted:#5f7f99; --card:#fff;
-  --sky1:#9fdcff; --sky2:#e6f7ff;
-  --sea1:#4cbcef; --sea2:#2a98d4;
-  --peach:#ff8a7a; --peach-d:#d9604f; --mint:#3ecfa5; --mint-d:#1f9e7c;
-  --sun:#ffd54a; --hit:#ff5b3a;
-  --team:var(--peach); --team-d:var(--peach-d);
-  --num:"Baloo 2", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
-}
-body.t1{--team:var(--mint);--team-d:var(--mint-d)}
-*{box-sizing:border-box}
+:root{--bg:#ffc94d;--ink:#3b2314;--paper:#fff;--deep:#0d6e6e;--hot:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:500 16px/1.5 "Chiron GoRound TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:12px;background:#fff;padding:0 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
-html,body{margin:0}
-body{min-height:100dvh;color:var(--ink);line-height:1.5;overflow-x:hidden;
-  font-family:ui-rounded,"PingFang TC","Hiragino Maru Gothic ProN","Microsoft JhengHei",system-ui,sans-serif;
-  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,#fff8e6 100%) fixed}
-
-/* 天空雲朵 */
-.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.cloud{position:absolute;width:90px;height:28px;border-radius:30px;background:#fff;opacity:.85;animation:cloud linear infinite}
-.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.cloud::before{width:40px;height:40px;left:14px;top:-20px}
-.cloud::after{width:30px;height:30px;left:44px;top:-13px}
-.c1{top:8%;animation-duration:60s;animation-delay:-10s}
-.c2{top:22%;transform:scale(.7);animation-duration:80s;animation-delay:-45s}
-.c3{top:4%;transform:scale(1.2);animation-duration:95s;animation-delay:-70s}
-@keyframes cloud{from{left:-140px}to{left:110%}}
-
-/* 頁首 */
-header{position:relative;z-index:1;text-align:center;padding:18px 16px 4px}
-.lg-main{display:block;font-size:clamp(40px,9vw,60px);font-weight:900;letter-spacing:6px;color:#fff;line-height:1.15;
-  text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),
-  2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 8px 0 rgba(36,66,92,.25)}
-.lg-sub{display:inline-block;margin-top:6px;padding:2px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:900;font-size:15px;box-shadow:0 3px 0 var(--ink)}
-body.compact header{padding:10px 16px 0}
-body.compact .lg-main{font-size:26px;letter-spacing:3px;display:inline-block;
-  text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),0 4px 0 rgba(36,66,92,.25)}
-body.compact .lg-sub{display:none}
-.top-actions{position:absolute;right:12px;top:12px;display:flex;gap:8px}
-.iconbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:#fff;box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}
-.iconbtn svg{width:22px;height:22px}
-.iconbtn.off{opacity:.5}
-
-main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:10px 16px 48px}
-
-/* 卡片與按鈕 */
-.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(36,66,92,.18);padding:18px 20px;max-width:520px;margin:14px auto}
-.center{text-align:center}
-h2{margin:0 0 6px;font-size:22px;font-weight:900}
-h3{margin:0 0 8px;font-size:16px;font-weight:900;display:flex;align-items:baseline;gap:8px}
-h3 small{font-size:13px;color:var(--muted);font-weight:700}
-.hint{color:var(--muted);font-size:14px;margin:0 0 10px}
-button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.btn{font-weight:900;font-size:17px;min-height:50px;padding:10px 20px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.btn.primary{background:var(--sun)}
-.btn.team{background:var(--team);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
-.btn.small{min-height:40px;padding:5px 12px;font-size:14px;border-width:2.5px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
-.btn.small:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:0 5px 0 var(--ink)}
-.big-btn{width:100%;font-size:20px;min-height:58px}
-label.row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:15px;font-weight:800}
-label.row small{color:var(--muted);font-weight:700}
-input[type=text],select{padding:11px 12px;border-radius:12px;border:3px solid var(--ink);background:#f4fbff;color:var(--ink);font-size:16px;font-family:inherit;font-weight:700}
-label.chk{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;margin:6px 0;min-height:40px;cursor:pointer}
-label.chk input{width:24px;height:24px;flex:none;accent-color:var(--peach)}
-.btns2{display:flex;gap:10px}
-.btns2 .btn{flex:1}
-
-/* 開場 */
-.vs{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;max-width:520px}
-.cap{flex:1;display:flex;flex-direction:column;align-items:center;font-weight:900}
-.cap .ava{width:min(110px,26vw);height:min(110px,26vw)}
-.cap:first-child .ava{animation:bob 2.4s ease-in-out infinite}
-.cap:last-child .ava{animation:bob 2.4s ease-in-out infinite -1.2s}
-.cap b{margin-top:4px;padding:2px 12px;border-radius:999px;border:3px solid var(--ink);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
-.cap:first-child b{background:var(--peach)}
-.cap:last-child b{background:var(--mint)}
-.vs-t{font-family:var(--num);font-weight:800;font-size:40px;color:var(--sun);
-  text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),0 5px 0 rgba(36,66,92,.25);animation:vs 1.2s ease-in-out infinite alternate}
-@keyframes vs{to{transform:scale(1.15) rotate(-6deg)}}
-.story{font-size:15px;line-height:1.8;margin:0}
-.fleet-info{background:#f4fbff;border:2px dashed #9cc9e6;border-radius:12px;padding:8px 12px;font-size:14px;margin:-4px 0 10px}
-
-.ava svg{width:100%;height:100%;display:block}
-
-/* 海面與棋盤 */
-.sea{position:relative;width:min(100%,540px,max(300px,calc(100dvh - 250px)));padding:6px 8px 10px 4px;border:4px solid var(--ink);border-radius:24px;
-  background:linear-gradient(180deg,var(--sea1),var(--sea2));box-shadow:0 6px 0 rgba(36,66,92,.22),inset 0 -10px 0 rgba(0,0,0,.06);overflow:hidden}
-.sea::before{content:"";position:absolute;top:0;bottom:0;left:-120px;right:0;pointer-events:none;
-  background:
-   radial-gradient(ellipse 16px 5px at 20% 25%,rgba(255,255,255,.45),transparent 70%),
-   radial-gradient(ellipse 22px 6px at 70% 55%,rgba(255,255,255,.35),transparent 70%),
-   radial-gradient(ellipse 12px 4px at 45% 85%,rgba(255,255,255,.4),transparent 70%);
-  background-size:120px 90px;animation:drift 8s linear infinite}
-@keyframes drift{to{transform:translateX(120px)}}
-.grid{position:relative;display:grid;gap:3px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.lbl{display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:800;font-size:13px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);min-height:18px}
-.cell{position:relative;z-index:2;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:8px;min-width:0;
-  background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);transition:background .12s}
-.fire .cell:not(.hit):not(.miss):hover{background:rgba(255,255,255,.42)}
-.fire.locked .cell{cursor:default}
-.fire.locked .cell:hover{background:rgba(255,255,255,.14)!important}
-.cell.aim{background:rgba(255,213,74,.6)!important;box-shadow:inset 0 0 0 3px var(--sun);animation:pulse .7s ease-in-out infinite alternate}
-.cell.aim::after{content:"";position:absolute;inset:24%;border:3px solid var(--ink);border-radius:50%}
-.cell.aim::before{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:3px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 0 transparent}
-@keyframes pulse{to{transform:scale(.9)}}
-.cell.pv-ok{background:rgba(120,240,160,.65)}
-.cell.pv-bad{background:rgba(255,110,110,.6)}
-.cell .mk{position:absolute;left:4%;top:4%;width:92%;height:92%;pointer-events:none}
-.hitmk{animation:flick .45s ease-in-out infinite alternate;transform-origin:center}
-@keyframes flick{to{transform:scale(1.12) rotate(10deg)}}
-.cell.sunkc .hitmk{animation:none}
-.cell.sunkc .hitmk polygon{fill:#8b98a5}
-.cell.sunkc .hitmk circle{fill:#c7d0d8}
-.missmk{opacity:.9}
-.pop{animation:popin .4s cubic-bezier(.3,1.7,.5,1)}
-@keyframes popin{from{transform:scale(0)}}
-
-.shipv{position:relative;z-index:1;pointer-events:none;animation:bob 2.6s ease-in-out infinite}
-.shipv svg{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible}
-@keyframes bob{50%{transform:translateY(-3px)}}
-.shipv.sel{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--sun))}
-.shipv.sunk{animation:none;filter:grayscale(.75) brightness(.9);transform:rotate(-4deg) translateY(3px);opacity:.92}
-
-/* 佈陣 */
-.layout{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:center}
-.side{flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:12px}
-.ships{display:flex;flex-direction:column;gap:8px}
-.shipcard{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);text-align:left;box-shadow:0 3px 0 rgba(36,66,92,.25);min-height:56px}
-.shipcard.active{background:#fff6cf;box-shadow:0 0 0 3px var(--sun),0 3px 0 rgba(36,66,92,.25)}
-.shipcard .sc-t{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
-.shipcard b{font-size:15px}
-.shipcard small{font-size:12px;color:var(--muted);font-weight:700}
-.shipcard .st{font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;background:#e7eef4;white-space:nowrap}
-.shipcard .st.ok{background:var(--mint);color:#fff}
-.mini{display:inline-block;flex:none;height:20px}
-.mini svg{width:100%;height:100%;display:block;overflow:visible}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tools .btn{padding:8px 4px;font-size:15px}
-
-/* 對戰 */
-.turnbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:1100px;padding:10px 14px;margin:6px auto 12px}
-.who{display:flex;align-items:center;gap:10px}
-.who .ava{width:52px;height:52px}
-.who strong{font-size:18px;display:block;line-height:1.2}
-.chip{display:inline-block;font-size:12px;font-weight:900;padding:1px 10px;border-radius:999px;background:var(--team);color:#fff;margin-top:2px}
-.tb-actions{display:flex;gap:8px}
-.say{max-width:620px;margin:0 auto 14px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;font-weight:900;font-size:17px;text-align:center;box-shadow:0 4px 0 rgba(36,66,92,.18);min-height:50px;position:relative}
-.say::after{content:"";position:absolute;left:34px;top:-12px;width:18px;height:18px;background:inherit;border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
-.say.hit{background:#fff0e3}
-.say.sunk{background:#ffe1d6;color:#b8321a}
-.say.miss{background:#eaf7ff}
-.boards{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
-.bd{flex:1 1 330px;max-width:560px;display:flex;flex-direction:column;align-items:center}
-.bd h3{align-self:stretch;justify-content:center}
-.firebar{display:flex;gap:10px;justify-content:center;margin-top:14px;min-height:50px;align-self:stretch}
-.firebar .btn{flex:0 1 300px}
-.fleet{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin-top:12px;align-self:stretch}
-.fchip{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px 3px 6px}
-.fchip .mini{height:14px}
-.fchip em{font-style:normal;font-family:var(--num);color:var(--muted)}
-.fchip.dead{opacity:.55;text-decoration:line-through}
-
-/* 換人 */
-.pass .ava{width:140px;height:140px;margin:0 auto 6px;animation:bob 2.2s ease-in-out infinite}
-.pass .btn{margin-top:8px;width:100%}
-.pw{margin:4px 0 6px}
-.pw-label{font-weight:800;margin:0 0 8px}
-.pw-in{display:block;width:100%;max-width:240px;margin:0 auto 8px;text-align:center;font-family:var(--num);font-size:28px;font-weight:800;letter-spacing:14px;text-transform:uppercase;padding:8px 0 6px 14px;border:3px solid var(--ink);border-radius:14px;background:#f4fbff;color:var(--ink)}
-.pw-in::placeholder{letter-spacing:4px;font-size:16px;color:#9bb3c6}
-.pw-in:focus{outline:none;box-shadow:0 0 0 4px var(--sun)}
-.pw-err{min-height:22px;margin:0;color:var(--hit);font-weight:800;font-size:14px}
-.linkbtn{margin-top:10px;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;font-weight:700}
-
-/* 結束 */
-.trophy{width:120px;margin:4px auto 0;animation:bob 2s ease-in-out infinite}
-.trophy svg{width:100%;display:block}
-.stats{color:var(--muted);font-size:15px;font-weight:700;margin:0 0 14px}
-
-/* 特效層 */
-#fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
-.pt{position:absolute;display:block;border-radius:50%}
-.ball{background:radial-gradient(circle at 35% 35%,#8da1b3,#24425c 70%);box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.boom{background:radial-gradient(circle,#fffbe0 0%,#ffd54a 35%,#ff7a2f 62%,rgba(255,91,58,0) 72%)}
-.ring{border:4px solid #fff;background:transparent}
-.drop{background:#e6f7ff;border:2px solid #fff}
-.bub{border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.25)}
-.smoke{background:rgba(110,122,135,.55)}
-.conf{border-radius:3px}
-
-@media (max-width:720px){
-  main{padding:6px 12px 40px}
-  .side{max-width:none;width:min(100%,540px)}
-  .ships{flex-direction:row;flex-wrap:wrap}
-  .shipcard{flex:1 1 calc(50% - 8px);padding:6px 8px;gap:6px}
-  .shipcard .desc{display:none}
-  .lbl{font-size:11px}
-  .firebar{position:sticky;bottom:0;padding:8px 0;z-index:5}
-  .firebar .btn{flex:1 1 auto}
-  .top-actions{right:8px;top:8px}
-  .iconbtn{width:40px;height:40px}
-}
-@media (prefers-reduced-motion: reduce){
-  .shipv,.hitmk,.cloud,.sea::before,.cap .ava,.vs-t,.pass .ava,.trophy,.cell.aim{animation:none!important}
-}
+</style></head><body>
+<style>
+#home{max-width:1180px;margin:auto;padding:20px 16px 48px}
+#home h1{font-size:clamp(34px,6vw,52px)}#home>p{margin:8px 0 20px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,45%),1fr));gap:22px 18px}
+#grid a{display:block;color:inherit;text-decoration:none;font-weight:800;font-size:17px;border-radius:6px}
+#grid span{position:relative;display:block;background:#fff;border-radius:6px;box-shadow:0 7px 0 #d99a1c;aspect-ratio:1;overflow:hidden;margin-bottom:14px;transition:transform .15s}
+#grid a:hover span{transform:translateY(-4px)}
+#grid svg,#grid img{display:block;width:100%;height:100%}
+#grid b{position:absolute;right:8px;bottom:8px;background:var(--deep);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px}
 </style>
-</head>
-<body>
-<div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
-<div id="fx" aria-hidden="true"></div>
-
-<header>
-  <span class="lg-main">海戰棋</span>
-  <span class="lg-sub">彩虹灣大作戰</span>
-  <div class="top-actions">
-    <button class="iconbtn" id="btn-sound" aria-label="音效開關"></button>
-    <button class="iconbtn" id="btn-music" aria-label="音樂開關" hidden></button>
-  </div>
-</header>
-
-<main>
-
-<!-- 開場／設定 -->
-<section id="s-setup" class="screen">
-  <div class="vs">
-    <div class="cap"><span class="ava" data-cap="0"></span><b>蜜桃艦隊</b></div>
-    <span class="vs-t">VS</span>
-    <div class="cap"><span class="ava" data-cap="1"></span><b>薄荷艦隊</b></div>
-  </div>
-
-  <div class="card">
-    <p class="story">在彩虹灣的最深處，藏著會發光的「金貝殼」。蜜桃艦隊和薄荷艦隊都想把它帶回家，可是海灣只容得下一位贏家。船長們，先把船藏好，再猜猜對手躲在哪裡，準備開砲吧！</p>
-  </div>
-
-  <div class="card" id="resume-card" hidden>
-    <h2>有一局還沒打完</h2>
-    <p id="resume-info" class="hint"></p>
-    <div class="btns2">
-      <button class="btn primary" id="btn-resume">繼續對局</button>
-      <button class="btn" id="btn-discard">捨棄這局</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>開始新局</h2>
-    <label class="row">玩家一 <small>蜜桃艦隊・桃桃船長</small><input type="text" id="n1" value="玩家一" maxlength="12"></label>
-    <label class="row">玩家二 <small>薄荷艦隊・薄荷船長</small><input type="text" id="n2" value="玩家二" maxlength="12"></label>
-    <label class="row">海域大小
-      <select id="opt-size">
-        <option value="10" selected>10 × 10（標準）</option>
-        <option value="9">9 × 9</option>
-        <option value="8">8 × 8</option>
-        <option value="7">7 × 7</option>
-        <option value="6">6 × 6（快速局）</option>
-      </select>
-    </label>
-    <div class="fleet-info" id="fleet-info"></div>
-    <label class="chk"><input type="checkbox" id="opt-pw" checked>換人時要輸入 3 位數字密碼（防偷看）</label>
-    <label class="chk"><input type="checkbox" id="opt-chain" checked>命中後可以再開一砲</label>
-    <label class="chk"><input type="checkbox" id="opt-noadj">船艦之間不可相鄰（含斜角）</label>
-    <div style="margin-top:12px"><button class="btn primary big-btn" id="btn-start">出航！開始佈陣</button></div>
-  </div>
+<section id="home"><h1>我的著色本</h1><p>挑一張喜歡的圖開始塗，畫到一半也會幫你留著。</p><nav id="grid" aria-label="選擇圖案"></nav></section>
+<style>
+main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:16px 24px;grid-template-columns:minmax(0,1fr) 330px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05;margin:0}
+#status{margin:0 0 0 auto;font-size:15px}
+#sheet{background:var(--paper);border-radius:6px;box-shadow:0 10px 0 #d99a1c;overflow:auto;aspect-ratio:1;width:100%;max-width:calc(100vh - 110px);justify-self:center}
+#view{display:block;width:100%;touch-action:none;cursor:crosshair}
+#view.pan{touch-action:auto;cursor:grab}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:12px}#sheet{max-width:none}}
+</style>
+<main id="studio" hidden>
+<header><button id="back">回首頁選圖</button><h1 id="name"></h1><p id="status" role="status">準備畫紙中…</p></header>
+<div id="sheet"><canvas id="view" width="1400" height="1400" aria-label="著色畫布"></canvas></div>
+<style>
+#dock{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 auto}
+[aria-pressed=true]{background:var(--deep);color:#fff}
+#pens{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 4px}
+#pens button{height:62px;padding:0;border-radius:4px 4px 8px 8px;background:linear-gradient(90deg,#0002 0 30%,#0000 30% 70%,#fff4 70%) var(--c);clip-path:polygon(50% 0,100% 32%,100% 100%,0 100%,0 32%);transition:transform .15s;transform:translateY(8px)}
+#pens button[aria-pressed=true]{transform:translateY(-4px)}
+#pens button:focus-visible{transform:translateY(-4px)}
+label{display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=range]{flex:1;accent-color:var(--deep);height:44px}
+input[type=color]{width:60px;height:44px;border:0;padding:4px;background:#fff;border-radius:12px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--deep)}
+#dot{width:44px;height:44px;display:grid;place-items:center;background:#fff;border-radius:12px;flex:none}#dot i{border-radius:50%;display:block}
+dialog{border:0;border-radius:16px;padding:24px;color:var(--ink);max-width:340px}dialog::backdrop{background:#3b2314aa}
+#yes{background:var(--hot);color:#fff}dialog button{background:#ffe7ae}
+</style>
+<section id="dock" aria-label="畫具">
+<div class="row" id="tools"></div>
+<div id="pens" aria-label="色筆"></div>
+<label for="mix">自己調色 <input type="color" id="mix" value="#ff8fa3"></label>
+<label for="size">粗細 <input type="range" id="size" min="6" max="70" value="26"><span id="dot"><i></i></span></label>
+<label for="clip"><input type="checkbox" id="clip" checked> 不塗出線（只塗下筆的那一格）</label>
+<div class="row"><button id="undo">復原</button><button id="redo">重做</button><button id="zoom">放大 1×</button></div>
+<div class="row"><button id="reset">重新開始</button></div>
 </section>
-
-<!-- 佈陣 -->
-<section id="s-place" class="screen" hidden>
-  <div class="card center" style="max-width:720px;padding:12px 16px">
-    <h2 id="place-title"></h2>
-    <p class="hint" id="place-hint" style="margin:0"></p>
-  </div>
-  <div class="layout">
-    <div class="sea"><div id="place-grid" class="grid"></div></div>
-    <div class="side">
-      <div id="ship-list" class="ships"></div>
-      <div class="tools">
-        <button class="btn" id="btn-rotate">橫向</button>
-        <button class="btn" id="btn-random">隨機</button>
-        <button class="btn" id="btn-clear">清除</button>
-      </div>
-      <button class="btn primary" id="btn-confirm" hidden>確認放置</button>
-      <button class="btn team" id="btn-ready" disabled>完成佈陣</button>
-      <button class="btn small" id="btn-pause-place">暫停離開（保留進度）</button>
-    </div>
-  </div>
-</section>
-
-<!-- 換人 -->
-<section id="s-pass" class="screen" hidden>
-  <div class="card center pass">
-    <div class="ava" id="pass-ava"></div>
-    <h2 id="pass-title"></h2>
-    <p id="pass-msg" class="hint"></p>
-    <div class="pw" id="pw-box" hidden>
-      <p class="pw-label" id="pw-label"></p>
-      <input type="text" id="pw1" class="pw-in" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="000" aria-label="密碼">
-      <input type="text" id="pw2" class="pw-in" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="再輸入一次" aria-label="再輸入一次密碼">
-      <p class="pw-err" id="pw-err"></p>
-    </div>
-    <button class="btn team" id="btn-pass"></button>
-    <button class="linkbtn" id="pw-forgot" hidden>忘記密碼？</button>
-  </div>
-</section>
-
-<!-- 對戰 -->
-<section id="s-battle" class="screen" hidden>
-  <div class="card turnbar">
-    <div class="who">
-      <span class="ava" id="turn-ava"></span>
-      <div><strong id="turn-title"></strong><span class="chip" id="turn-rule"></span></div>
-    </div>
-    <div class="tb-actions">
-      <button class="btn small" id="btn-pause">暫停</button>
-      <button class="btn small" id="btn-surrender">投降</button>
-    </div>
-  </div>
-  <div class="say" id="say"><span id="say-text"></span></div>
-  <div class="boards">
-    <div class="bd">
-      <h3>敵方海域 <small>點格子開砲</small></h3>
-      <div class="sea" id="enemy-sea"><div id="enemy-grid" class="grid fire"></div></div>
-      <div class="firebar">
-        <button class="btn primary" id="btn-fire" hidden>開砲</button>
-        <button class="btn team" id="btn-end" hidden>結束回合，交給對手</button>
-      </div>
-      <div id="enemy-fleet" class="fleet"></div>
-    </div>
-    <div class="bd">
-      <h3>我的艦隊</h3>
-      <div class="sea" id="own-sea"><div id="own-grid" class="grid"></div></div>
-      <div id="own-fleet" class="fleet"></div>
-    </div>
-  </div>
-</section>
-
-<!-- 結束 -->
-<section id="s-over" class="screen" hidden>
-  <div class="card center">
-    <div class="trophy" id="trophy"></div>
-    <h2 id="over-title"></h2>
-    <p id="over-stats" class="stats"></p>
-    <button class="btn primary" id="btn-again">再玩一局</button>
-  </div>
-  <div class="boards">
-    <div class="bd"><h3 id="over-n0"></h3><div class="sea"><div id="over-g0" class="grid"></div></div></div>
-    <div class="bd"><h3 id="over-n1"></h3><div class="sea"><div id="over-g1" class="grid"></div></div></div>
-  </div>
-</section>
-
 </main>
-
+<dialog id="ask"><p>要清掉整張圖、重新開始嗎？目前的進度會刪除。</p><div class="row"><button id="no">繼續畫</button><button id="yes">清掉重來</button></div></dialog>
 <script>
-/* ================= 設定與文案 ================= */
-let N = 10;
-const L = 'ABCDEFGHIJ';
-const S = {
-  car:{key:'car', name:'鯨鯨號',   type:'航空母艦', size:5, desc:'甲板大到能辦運動會'},
-  bat:{key:'bat', name:'鐵罐號',   type:'戰艦',     size:4, desc:'砲管比船長的帽子還大'},
-  cru:{key:'cru', name:'海豚號',   type:'巡洋艦',   size:3, desc:'轉彎最快，最愛炫技'},
-  sub:{key:'sub', name:'小黃瓜號', type:'潛艇',     size:3, desc:'躲在水底偷偷觀察'},
-  des:{key:'des', name:'跳跳魚號', type:'驅逐艦',   size:2, desc:'蹦蹦跳跳衝第一'},
-  pat:{key:'pat', name:'小鴨號',   type:'巡邏艇',   size:2, desc:'個子最小，膽子最大'}
-};
-const FLEETS = {
-  10:[S.car, S.bat, S.cru, S.sub, S.des],
-  9: [S.bat, S.cru, S.sub, S.des, S.pat],
-  8: [S.bat, S.cru, S.des, S.pat],
-  7: [S.bat, S.cru, S.des],
-  6: [S.cru, S.des, S.pat]
-};
-const TEAMS = [
-  {name:'蜜桃艦隊', cap:'桃桃船長', hull:'#ff8a7a', dark:'#d9604f'},
-  {name:'薄荷艦隊', cap:'薄荷船長', hull:'#3ecfa5', dark:'#1f9e7c'}
-];
-const LINES = {
-  hit: ['咚！正中目標！', '打中啦，對方冒煙了！', '好砲！船長樂得轉圈圈', '命中！海鷗都在拍手'],
-  miss:['噗通…只濺起一朵水花', '魚群抗議：別打我們啦！', '落空了，海鷗在偷笑', '咦？那裡只有海帶'],
-  sunk:[n => `${n}咕嚕咕嚕沉下去了！`, n => `擊沉${n}！對方船長哭哭`, n => `${n}吐著泡泡沉入海底`]
-};
-const fleetText = n => FLEETS[n].map(s => `${s.name}（${s.type}${s.size}格）`).join('、') +
-  `，共 ${FLEETS[n].length} 艘、${FLEETS[n].reduce((a, s) => a + s.size, 0)} 格`;
+/* 20 張原創線稿。每張圖是一串形狀 [路徑, 線寬, 填色]，座標 0–1000，由後往前疊。
+   已經有人在畫的圖請勿改 id 或形狀，不然存檔會對不上格子。 */
+window.PICTURES=(()=>{
+const f1=n=>+n.toFixed(1);
+/* ---- 造型工具 ---- */
+const E=(x,y,a,b=a)=>{const k=.5523;return`M${x-a} ${y} C${x-a} ${y-b*k} ${x-a*k} ${y-b} ${x} ${y-b} C${x+a*k} ${y-b} ${x+a} ${y-b*k} ${x+a} ${y} C${x+a} ${y+b*k} ${x+a*k} ${y+b} ${x} ${y+b} C${x-a*k} ${y+b} ${x-a} ${y+b*k} ${x-a} ${y}Z`};
+const T=(p,sx,dx,dy,sy=Math.abs(sx))=>{let i=0;return p.replace(/-?\d+(\.\d+)?/g,n=>i++%2?n*sy+dy:n*sx+dx)};
+const star=(x,y,r,q=.5)=>'M'+[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,R=i%2?r*q:r;return`${(x+R*Math.cos(a)).toFixed(1)} ${(y+R*Math.sin(a)).toFixed(1)}`}).join(' L')+'Z';
+const cloud='M90 210 C45 210 45 150 100 150 C100 90 180 80 200 125 C250 95 295 135 272 168 C315 175 305 215 265 210Z';
+// 放在 (x,y)、縮放 s、旋轉 d 度
+const put=(p,x,y,s=1,d=0,sx=s)=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180);return p.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b)=>`${f1(x+a*sx*c-b*s*n)} ${f1(y+a*sx*n+b*s*c)}`)};
+const flip=(p,cx=500)=>p.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b)=>`${f1(2*cx-a)} ${b}`);
+const poly=(...a)=>'M'+a.map(q=>q.join(' ')).join(' L')+'Z';
+const box=(x,y,w,h,r=20)=>`M${x+r} ${y} L${x+w-r} ${y} Q${x+w} ${y} ${x+w} ${y+r} L${x+w} ${y+h-r} Q${x+w} ${y+h} ${x+w-r} ${y+h} L${x+r} ${y+h} Q${x} ${y+h} ${x} ${y+h-r} L${x} ${y+r} Q${x} ${y} ${x+r} ${y}Z`;
+const LEAF='M0 0 C-34 -30 -34 -80 0 -120 C34 -80 34 -30 0 0Z',HEART='M0 40 C-60 0 -50 -45 -22 -45 C-8 -45 0 -32 0 -22 C0 -32 8 -45 22 -45 C50 -45 60 0 0 40Z',DROP='M0 -40 C20 -8 28 4 28 18 C28 50 -28 50 -28 18 C-28 4 -20 -8 0 -40Z';
+// 沿著點畫一條粗管子（尾巴、手臂、觸手）
+const tube=(pts,w0,w1=w0)=>{const q=[];for(let i=0;i<pts.length-1;i++){const[a,b,c,d]=[pts[i-1]||pts[i],pts[i],pts[i+1],pts[i+2]||pts[i+1]];for(let j=0;j<10;j++){const t=j/10;q.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)))}}q.push(pts.at(-1));
+  const L=[],R=[];let an=0,a0=0;q.forEach((p,i)=>{const u=q[i-1]||p,v=q[i+1]||p;an=Math.atan2(v[1]-u[1],v[0]-u[0]);if(!i)a0=an;const w=w0+(w1-w0)*i/(q.length-1);L.push([p[0]+w*Math.sin(an),p[1]-w*Math.cos(an)]);R.unshift([p[0]-w*Math.sin(an),p[1]+w*Math.cos(an)])});
+  const cap=(p,w,a)=>[...Array(7)].map((_,i)=>{const t=a-Math.PI/2+(i+1)*Math.PI/8;return[p[0]+w*Math.cos(t),p[1]+w*Math.sin(t)]});
+  return poly(...[...L,...cap(q.at(-1),w1,an),...R,...cap(q[0],w0,a0+Math.PI)].map(p=>p.map(f1)))};
+const kit=()=>{const out=[],add=(p,w=6,f='#fff')=>out.push([p,w,f]),line=(p,w=5)=>add(p,w,null);
+  const both=(p,w,f)=>{add(p,w,f);add(flip(p),w,f)},lines=(p,w)=>{line(p,w);line(flip(p),w)};
+  const eye=(x,y,r)=>{add(E(x,y,r,r*1.15));add(E(x,y+r*.1,r*.72,r*.84),5);add(E(x,y+r*.14,r*.42,r*.54),3,'#000');add(E(x-r*.2,y-r*.12,r*.24),3)};
+  const dot=(x,y,r)=>{add(E(x,y,r,r*1.2),3,'#000');add(E(x-r*.25,y-r*.4,r*.38),2)};
+  const grin=(x,y,w,d=w*.5)=>line(`M${x-w} ${y} Q${x} ${y+d*2} ${x+w} ${y}`,6);
+  const cat=(x,y,w)=>line(`M${x-w} ${y} Q${x-w/2} ${y+w*.7} ${x} ${y} Q${x+w/2} ${y+w*.7} ${x+w} ${y}`,6);
+  const sky=(c=[],s=[])=>{c.forEach(a=>add(put(cloud,a[0]-175*a[2],a[1]-150*a[2],a[2])));s.forEach(a=>add(star(...a)))};
+  const bloom=(x,y,r,n=5)=>{for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/2;add(E(f1(x+r*Math.cos(a)),f1(y+r*Math.sin(a)),f1(r*3.3/n)))}add(E(x,y,f1(r*.55)))};
+  const plant=(x,y,r,b=975)=>{line(`M${x} ${y} Q${x+8} ${(y+b)/2} ${x} ${b}`);add(put(LEAF,x+3,b-25,.5,55));bloom(x,y,r)};
+  const shroom=(x,y,s)=>{const t=p=>put(p,x,y,s);add(t('M-22 0 C-16 30 -20 60 -28 84 L28 84 C20 60 16 30 22 0Z'));add(t('M-70 4 C-66 -60 66 -60 70 4 C60 20 -60 20 -70 4Z'));add(t(E(-28,-16,12)),4);add(t(E(22,-22,14)),4)};
+  const pine=(x,y,s)=>{const t=p=>put(p,x,y,s);add(t(box(-16,-20,32,60,4)));[[0,110],[-70,90],[-135,66]].forEach(([d,w])=>add(t(`M0 ${d-130} L${w} ${d-10} Q${w/2} ${d+14} 0 ${d-4} Q${-w/2} ${d+14} ${-w} ${d-10}Z`)))};
+  return{out,add,line,both,lines,eye,dot,grin,cat,sky,bloom,plant,shroom,pine}};
+const list=[],pic=(id,name,draw)=>{const k=kit();draw(k);list.push({id,name,shapes:k.out})};
 
-const $ = id => document.getElementById(id);
-const rand = n => Math.floor(Math.random() * n);
-const pick = a => a[rand(a.length)];
-const grid = v => Array.from({length:N}, () => Array(N).fill(v));
-const coord = (r, c) => L[c] + (r + 1);
-const OUT = '#24425c';
-
-/* ================= 美術：SVG ================= */
-function captainSVG(i){
-  if (i === 0) return `<svg viewBox="0 0 100 100">
-    <polygon points="20,46 26,14 46,32" fill="#ffb38a" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-    <polygon points="80,46 74,14 54,32" fill="#ffb38a" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="50" cy="60" r="32" fill="#ffb38a" stroke="${OUT}" stroke-width="4"/>
-    <path d="M24 36 Q50 2 76 36 Z" fill="#ff8a7a" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="20" y="32" width="60" height="10" rx="5" fill="#fff" stroke="${OUT}" stroke-width="3"/>
-    <circle cx="50" cy="22" r="5" fill="#ffd54a" stroke="${OUT}" stroke-width="2"/>
-    <circle cx="38" cy="60" r="5.5" fill="${OUT}"/><circle cx="62" cy="60" r="5.5" fill="${OUT}"/>
-    <circle cx="40" cy="58" r="1.8" fill="#fff"/><circle cx="64" cy="58" r="1.8" fill="#fff"/>
-    <ellipse cx="28" cy="71" rx="6" ry="3.5" fill="#ff6f91" opacity=".55"/><ellipse cx="72" cy="71" rx="6" ry="3.5" fill="#ff6f91" opacity=".55"/>
-    <path d="M44 70 Q47 75 50 70 Q53 75 56 70" fill="none" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M14 64 H26 M14 72 L26 69 M86 64 H74 M86 72 L74 69" stroke="${OUT}" stroke-width="2.5" stroke-linecap="round"/>
-  </svg>`;
-  return `<svg viewBox="0 0 100 100">
-    <ellipse cx="50" cy="62" rx="33" ry="33" fill="#2d4a66" stroke="${OUT}" stroke-width="4"/>
-    <ellipse cx="50" cy="67" rx="23" ry="24" fill="#fff"/>
-    <path d="M22 38 Q50 2 78 38 Z" fill="#3ecfa5" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="18" y="34" width="64" height="10" rx="5" fill="#fff" stroke="${OUT}" stroke-width="3"/>
-    <circle cx="50" cy="23" r="5" fill="#ffd54a" stroke="${OUT}" stroke-width="2"/>
-    <circle cx="41" cy="60" r="5" fill="${OUT}"/><circle cx="59" cy="60" r="5" fill="${OUT}"/>
-    <circle cx="43" cy="58" r="1.7" fill="#fff"/><circle cx="61" cy="58" r="1.7" fill="#fff"/>
-    <polygon points="43,67 57,67 50,76" fill="#ffb347" stroke="${OUT}" stroke-width="2.5" stroke-linejoin="round"/>
-    <ellipse cx="33" cy="71" rx="5" ry="3" fill="#ff6f91" opacity=".55"/><ellipse cx="67" cy="71" rx="5" ry="3" fill="#ff6f91" opacity=".55"/>
-  </svg>`;
-}
-const SHELL_SVG = `<svg viewBox="0 0 100 96">
-  <path d="M50 84 L14 42 Q10 12 50 8 Q90 12 86 42 Z" fill="#ffd54a" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M50 82 L22 26 M50 82 L36 14 M50 82 V10 M50 82 L64 14 M50 82 L78 26" stroke="#e0a920" stroke-width="3.5" stroke-linecap="round"/>
-  <rect x="36" y="78" width="28" height="12" rx="5" fill="#ffd54a" stroke="${OUT}" stroke-width="4"/>
-  <path d="M10 10 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff" stroke="${OUT}" stroke-width="2"/>
-  <path d="M88 52 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fff" stroke="${OUT}" stroke-width="2"/>
-</svg>`;
-const HIT_SVG = `<svg class="mk hitmk" viewBox="0 0 40 40"><polygon points="20,2 24,12 35,7 29,17 38,23 27,25 29,37 20,30 11,37 13,25 2,23 11,17 5,7 16,12" fill="#ff7a2f" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="21" r="6" fill="#ffd54a"/></svg>`;
-const MISS_SVG = `<svg class="mk missmk" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#fff"/><circle cx="9" cy="10" r="2" fill="#fff"/><circle cx="31" cy="12" r="1.6" fill="#fff"/></svg>`;
-
-function shipSVG(key, size, team, vertical, sunk){
-  const W = size * 100, T = TEAMS[team];
-  const eyeX = W - 38, eyeY = key === 'sub' ? 58 : 66;
-  let g = '';
-  if (key === 'sub'){
-    const tx = W * 0.4;
-    g = `<path d="M${tx + 40} 24 V6 H${tx + 58}" fill="none" stroke="${OUT}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="${tx}" y="18" width="56" height="28" rx="10" fill="${T.hull}" stroke="${OUT}" stroke-width="4"/>
-      <rect x="8" y="32" width="${W - 16}" height="54" rx="27" fill="${T.hull}" stroke="${OUT}" stroke-width="4"/>
-      <path d="M26 46 H${W - 70}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
-  } else {
-    let top = '';
-    if (key === 'car'){
-      top = `<rect x="${W - 150}" y="4" width="46" height="30" rx="8" fill="#fff" stroke="${OUT}" stroke-width="3"/>
-        <rect x="${W - 140}" y="12" width="26" height="10" rx="3" fill="#8fd8ff" stroke="${OUT}" stroke-width="2"/>
-        <rect x="4" y="30" width="${W - 8}" height="18" rx="8" fill="#a9bccb" stroke="${OUT}" stroke-width="3"/>
-        <path d="M24 39 H${W - 40}" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
-        <g transform="translate(80,36)"><path d="M-16 0 H16 M2 -10 V10 M-12 -5 V5" stroke="${T.dark}" stroke-width="5" stroke-linecap="round"/></g>
-        <g transform="translate(190,36)"><path d="M-16 0 H16 M2 -10 V10 M-12 -5 V5" stroke="${T.dark}" stroke-width="5" stroke-linecap="round"/></g>`;
-    } else {
-      const cw = Math.min(120, W * 0.36), cx = W * 0.34;
-      const duck = key === 'pat';
-      top = `<rect x="${cx + 12}" y="0" width="18" height="24" rx="5" fill="${duck ? '#fff' : '#ffd54a'}" stroke="${OUT}" stroke-width="3"/>
-        <rect x="${cx}" y="18" width="${cw}" height="32" rx="10" fill="${duck ? '#ffd54a' : '#fff'}" stroke="${OUT}" stroke-width="3"/>
-        <rect x="${cx + cw - 36}" y="26" width="22" height="13" rx="5" fill="#8fd8ff" stroke="${OUT}" stroke-width="2.5"/>
-        <path d="M${cx + cw - 8} 18 V-4" stroke="${OUT}" stroke-width="3"/>
-        <path d="M${cx + cw - 8} -3 l20 7 -20 7z" fill="${T.dark}" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"/>`;
-      const turrets = key === 'bat' ? [40, W - 120] : key === 'cru' ? [36] : [];
-      turrets.forEach(tx => {
-        top += `<path d="M${tx + 4} 36 h30" stroke="${OUT}" stroke-width="8" stroke-linecap="round"/>
-          <path d="M${tx + 6} 36 h26" stroke="#d6dee6" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="${tx}" cy="42" r="13" fill="#d6dee6" stroke="${OUT}" stroke-width="3"/>`;
-      });
-    }
-    g = top + `<path d="M6 46 H${W - 6} Q${W - 12} 90 ${W - 52} 92 H36 Q10 90 6 46 Z" fill="${T.hull}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M18 55 H${W - 18}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
-  }
-  const py = key === 'sub' ? 62 : 72;
-  for (let i = 0; i < size - 1; i++)
-    g += `<circle cx="${50 + i * 100}" cy="${py}" r="7.5" fill="#e8f7ff" stroke="${OUT}" stroke-width="3"/>`;
-  g += sunk
-    ? `<path d="M${eyeX - 7} ${eyeY - 7} l14 14 M${eyeX + 7} ${eyeY - 7} l-14 14" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`
-    : `<circle cx="${eyeX}" cy="${eyeY}" r="11" fill="#fff" stroke="${OUT}" stroke-width="3"/>
-       <circle cx="${eyeX + 3}" cy="${eyeY + 1}" r="5.5" fill="${OUT}"/><circle cx="${eyeX + 5}" cy="${eyeY - 2}" r="2" fill="#fff"/>
-       <ellipse cx="${eyeX - 22}" cy="${eyeY + 13}" rx="8" ry="4" fill="#ff6f91" opacity=".55"/>`;
-  if (vertical) return `<svg viewBox="0 0 100 ${W}"><g transform="translate(100,0) rotate(90)">${g}</g></svg>`;
-  return `<svg viewBox="0 0 ${W} 100">${g}</svg>`;
-}
-
-const ICON_SOUND_ON = `<svg viewBox="0 0 24 24" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffd54a"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
-const ICON_SOUND_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ddd"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
-const ICON_MUSIC = `<svg viewBox="0 0 24 24" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8" fill="#ffd54a"/><circle cx="17.5" cy="16" r="2.8" fill="#ffd54a"/></svg>`;
-
-/* ================= 音效：內建合成，可用 sfx/*.mp3 覆蓋 ================= */
-const sfx = (() => {
-  let ac = null, master = null, bgmGain = null, bgmSrc = null, bgmBuf = null, tried = false;
-  let on = true, musicOn = true;
-  const buffers = {};
-  const NAMES = ['click','place','rotate','fire','splash','hit','sunk','turn','win'];
-  try { on = localStorage.getItem('bs-sfx') !== '0'; musicOn = localStorage.getItem('bs-bgm') !== '0'; } catch(e){}
-  function ctx(){
-    if (!ac){
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      ac = new C(); master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
-      bgmGain = ac.createGain(); bgmGain.gain.value = .22; bgmGain.connect(ac.destination);
-    }
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  }
-  function load(){
-    if (tried || location.protocol === 'file:') return; tried = true;
-    const a = ctx(); if (!a) return;
-    const get = n => fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => a.decodeAudioData(b));
-    NAMES.forEach(n => get(n).then(b => { buffers[n] = b; }).catch(() => {}));
-    get('bgm').then(b => { bgmBuf = b; $('btn-music').hidden = false; paintIcons(); if (musicOn) startBgm(); }).catch(() => {});
-  }
-  function env(g, t, dur, vol){
-    g.gain.setValueAtTime(.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + .012);
-    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  }
-  function tone(f1, f2, dur, type = 'sine', vol = .2, delay = 0){
-    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f1, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    env(g, t, dur, vol); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
-  }
-  function noise(dur, ftype, f1, f2, vol = .3, delay = 0){
-    const t = ac.currentTime + delay, len = Math.floor(ac.sampleRate * dur);
-    const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const s = ac.createBufferSource(); s.buffer = b;
-    const f = ac.createBiquadFilter(); f.type = ftype; f.frequency.setValueAtTime(f1, t);
-    if (f2) f.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    const g = ac.createGain(); env(g, t, dur, vol);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .05);
-  }
-  const SYN = {
-    click:  () => tone(700, 1000, .07, 'square', .05),
-    place:  () => { tone(260, 140, .15, 'triangle', .28); noise(.08, 'lowpass', 900, 200, .18); },
-    rotate: () => tone(480, 820, .1, 'sine', .16),
-    fire:   () => { noise(.4, 'bandpass', 1500, 250, .3); tone(170, 60, .22, 'sine', .3); },
-    splash: () => { noise(.6, 'bandpass', 3200, 500, .32); tone(1300, 300, .14, 'sine', .08, .02); },
-    hit:    () => { noise(.75, 'lowpass', 2200, 120, .6); tone(150, 40, .5, 'sine', .6); },
-    sunk:   () => { SYN.hit(); for (let i = 0; i < 8; i++) tone(300 + Math.random() * 600, 900 + Math.random() * 500, .07, 'sine', .12, .45 + i * .09); },
-    turn:   () => { tone(660, 0, .14, 'triangle', .16); tone(990, 0, .2, 'triangle', .16, .13); },
-    win:    () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0, i === 3 ? .7 : .18, 'triangle', .22, i * .14))
-  };
-  function play(n){
-    if (!on) return;
-    const a = ctx(); if (!a) return; load();
-    if (buffers[n]){ const s = a.createBufferSource(); s.buffer = buffers[n]; s.connect(master); s.start(); }
-    else if (SYN[n]) SYN[n]();
-  }
-  function startBgm(){
-    if (!bgmBuf || bgmSrc || !ctx()) return;
-    bgmSrc = ac.createBufferSource(); bgmSrc.buffer = bgmBuf; bgmSrc.loop = true; bgmSrc.connect(bgmGain); bgmSrc.start();
-  }
-  function stopBgm(){ if (bgmSrc){ try { bgmSrc.stop(); } catch(e){} bgmSrc = null; } }
-  function paintIcons(){
-    $('btn-sound').innerHTML = on ? ICON_SOUND_ON : ICON_SOUND_OFF;
-    $('btn-music').innerHTML = ICON_MUSIC;
-    $('btn-music').classList.toggle('off', !musicOn);
-  }
-  function toggle(){ on = !on; try { localStorage.setItem('bs-sfx', on ? '1' : '0'); } catch(e){} paintIcons(); if (on) play('click'); }
-  function toggleMusic(){ musicOn = !musicOn; try { localStorage.setItem('bs-bgm', musicOn ? '1' : '0'); } catch(e){} musicOn ? startBgm() : stopBgm(); paintIcons(); }
-  function unlock(){ if (on || musicOn){ ctx(); load(); if (musicOn) startBgm(); } }
-  return {play, toggle, toggleMusic, paintIcons, unlock};
-})();
-
-/* ================= 特效 ================= */
-const fx = $('fx');
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canAnim = !RM && typeof Element.prototype.animate === 'function';
-function center(el){ const r = el.getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width}; }
-function part(cls, x, y, size, color){
-  const d = document.createElement('i'); d.className = 'pt ' + cls;
-  d.style.width = d.style.height = size + 'px'; d.style.left = (x - size / 2) + 'px'; d.style.top = (y - size / 2) + 'px';
-  if (color) d.style.background = color;
-  fx.appendChild(d); return d;
-}
-function anim(el, frames, opt){ const a = el.animate(frames, opt); a.onfinish = () => el.remove(); return a; }
-function launch(cell, cb){
-  if (!canAnim){ cb(); return; }
-  const {x, y} = center(cell), x0 = innerWidth / 2, y0 = innerHeight + 30;
-  const b = part('ball', 0, 0, 20); b.style.left = b.style.top = '-10px';
-  const a = b.animate([
-    {transform:`translate(${x0}px,${y0}px) scale(1.7)`},
-    {transform:`translate(${(x0 + x) / 2}px,${Math.min(y, y0) - 170}px) scale(2)`, offset:.55},
-    {transform:`translate(${x}px,${y}px) scale(.7)`}
-  ], {duration:540, easing:'cubic-bezier(.3,.1,.6,1)'});
-  a.onfinish = () => { b.remove(); cb(); };
-}
-function explode(x, y, big){
-  if (!canAnim) return;
-  anim(part('boom', x, y, big ? 80 : 50), [{transform:'scale(.2)', opacity:1}, {transform:'scale(1.4)', opacity:.95, offset:.4}, {transform:'scale(1.9)', opacity:0}], {duration:560, easing:'ease-out'});
-  const cols = ['#ffd54a', '#ff7a2f', '#ff5b3a', '#ffffff'];
-  for (let i = 0; i < (big ? 26 : 14); i++){
-    const a = Math.random() * Math.PI * 2, d = (big ? 70 : 42) + Math.random() * (big ? 70 : 36);
-    anim(part('spark', x, y, 6 + Math.random() * 9, pick(cols)),
-      [{transform:'translate(0,0) scale(1)', opacity:1}, {transform:`translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.2)`, opacity:0}],
-      {duration:500 + Math.random() * 400, easing:'cubic-bezier(.2,.8,.4,1)'});
-  }
-  if (big) for (let i = 0; i < 7; i++){
-    anim(part('smoke', x + (Math.random() - .5) * 50, y, 18 + Math.random() * 16),
-      [{transform:'translate(0,0) scale(.6)', opacity:.8}, {transform:`translate(${(Math.random() - .5) * 40}px,-90px) scale(1.8)`, opacity:0}],
-      {duration:1300, delay:i * 60, easing:'ease-out', fill:'backwards'});
-  }
-}
-function splash(x, y){
-  if (!canAnim) return;
-  [0, 1].forEach(k => anim(part('ring', x, y, 30), [{transform:'scale(.3)', opacity:1}, {transform:'scale(2.3)', opacity:0}], {duration:700, delay:k * 150, easing:'ease-out', fill:'backwards'}));
-  for (let i = 0; i < 10; i++){
-    const dx = (Math.random() - .5) * 80, up = 30 + Math.random() * 45;
-    anim(part('drop', x, y, 6 + Math.random() * 5),
-      [{transform:'translate(0,0)', opacity:1}, {transform:`translate(${dx * .6}px,${-up}px)`, opacity:1, offset:.45}, {transform:`translate(${dx}px,14px)`, opacity:0}],
-      {duration:650 + Math.random() * 250, easing:'ease-out'});
-  }
-}
-function bubbles(x, y){
-  if (!canAnim) return;
-  for (let i = 0; i < 14; i++){
-    anim(part('bub', x + (Math.random() - .5) * 70, y, 6 + Math.random() * 10),
-      [{transform:'translate(0,0)', opacity:0}, {transform:'translate(6px,-30px)', opacity:1, offset:.3}, {transform:`translate(-6px,${-80 - Math.random() * 50}px)`, opacity:0}],
-      {duration:1200 + Math.random() * 500, delay:300 + Math.random() * 500, easing:'ease-out', fill:'backwards'});
-  }
-}
-function shake(el){
-  if (!canAnim) return;
-  el.animate([{transform:'translate(0,0)'}, {transform:'translate(-7px,3px)'}, {transform:'translate(6px,-4px)'}, {transform:'translate(-4px,2px)'}, {transform:'translate(0,0)'}], {duration:380});
-}
-function confetti(){
-  if (!canAnim) return;
-  const cols = ['#ff8a7a', '#3ecfa5', '#ffd54a', '#4cbcef', '#ff6f91', '#ffffff'];
-  for (let i = 0; i < 110; i++){
-    const p = part('conf', Math.random() * innerWidth, -20, 8 + Math.random() * 6, pick(cols));
-    p.style.height = (12 + Math.random() * 8) + 'px';
-    anim(p, [{transform:'translate(0,0) rotate(0)'}, {transform:`translate(${(Math.random() - .5) * 200}px,${innerHeight + 60}px) rotate(${720 + Math.random() * 720}deg)`}],
-      {duration:2400 + Math.random() * 1800, delay:Math.random() * 900, easing:'cubic-bezier(.3,.2,.6,1)', fill:'backwards'});
-  }
-}
-function popEl(el){ if (canAnim) el.animate([{transform:'scale(.85)'}, {transform:'scale(1.05)'}, {transform:'scale(1)'}], {duration:300, easing:'ease-out'}); }
-
-/* ================= 狀態 ================= */
-let cfg = {noAdj:false, chain:true, size:10};
-let P = [], placeIdx = 0, sel = 0, horiz = true, hover = null;
-let cp = 0, locked = false, lastShots = [], phase = 'setup', aim = null, busy = false;
-let pointer = matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse';
-document.addEventListener('pointerdown', e => { pointer = e.pointerType === 'mouse' ? 'mouse' : 'touch'; sfx.unlock(); }, true);
-const isTouch = () => pointer === 'touch';
-const same = (a, r, c) => a && a[0] === r && a[1] === c;
-
-function newPlayer(name, team){
-  return {name, team, board:grid(-1), inc:grid(0), shots:0, hits:0,
-    ships:FLEETS[N].map(s => ({...s, cells:[], hits:0, placed:false}))};
-}
-const tName = p => TEAMS[p.team].name;
-
-/* ---------- 存檔 ---------- */
-const KEY = 'battleship-q-v2';
-let handoffMsg = '';
-function save(stage){
-  try { localStorage.setItem(KEY, JSON.stringify({P, cfg, cp, placeIdx, stage, locked, lastShots, handoffMsg, t:Date.now()})); } catch(e){}
-}
-function loadSave(){ try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
-function clearSave(){ try { localStorage.removeItem(KEY); } catch(e){} }
-function refreshResume(){
-  const s = loadSave();
-  $('resume-card').hidden = !s;
-  if (!s) return;
-  const when = new Date(s.t).toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-  const next = s.stage === 'battle' ? s.P[s.locked ? 1 - s.cp : s.cp].name : s.P[s.placeIdx].name;
-  const sz = s.cfg.size || 10;
-  $('resume-info').textContent = `${s.P[0].name} vs ${s.P[1].name}・${sz}×${sz}・${s.stage === 'battle' ? '對戰中' : '佈陣中'}，輪到 ${next}（${when} 存檔）`;
-}
-function resume(){
-  const s = loadSave(); if (!s) return;
-  P = s.P; cfg = s.cfg; cp = s.cp; placeIdx = s.placeIdx; handoffMsg = s.handoffMsg || '';
-  N = cfg.size || 10; rebuildGrids();
-  if (s.stage === 'place'){
-    showPass(placeIdx, `請把裝置交給 ${P[placeIdx].name}`, '繼續上次的佈陣。', `我是 ${P[placeIdx].name}，繼續佈陣`, () => startPlace(placeIdx));
-  } else {
-    if (s.locked){ cp = 1 - cp; handoffMsg = `${P[1 - cp].name} 上回合：${(s.lastShots || []).join('、')}`; }
-    locked = false; save('battle');
-    showPass(cp, `請把裝置交給 ${P[cp].name}`, handoffMsg || '繼續對局。', `我是 ${P[cp].name}，開始回合`, startTurn);
-  }
-}
-function pauseGame(){ if (busy) return; phase = 'setup'; refreshResume(); show('s-setup'); }
-
-/* ---------- 擺放邏輯 ---------- */
-function cellsFor(size, r, c, h){ const a = []; for (let i = 0; i < size; i++) a.push(h ? [r, c + i] : [r + i, c]); return a; }
-function inB(y, x){ return y >= 0 && y < N && x >= 0 && x < N; }
-function canPlace(p, si, r, c, h){
-  for (const [y, x] of cellsFor(p.ships[si].size, r, c, h)){
-    if (!inB(y, x)) return false;
-    const o = p.board[y][x];
-    if (o !== -1 && o !== si) return false;
-    if (cfg.noAdj){
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
-        const yy = y + dy, xx = x + dx;
-        if (!inB(yy, xx)) continue;
-        const o2 = p.board[yy][xx];
-        if (o2 !== -1 && o2 !== si) return false;
-      }
-    }
-  }
-  return true;
-}
-function removeShip(p, si){ const s = p.ships[si]; s.cells.forEach(([y, x]) => p.board[y][x] = -1); s.cells = []; s.placed = false; }
-function place(p, si, r, c, h){
-  removeShip(p, si);
-  const s = p.ships[si];
-  s.cells = cellsFor(s.size, r, c, h);
-  s.cells.forEach(([y, x]) => p.board[y][x] = si);
-  s.placed = true;
-}
-function randomPlace(p){
-  for (let t = 0; t < 300; t++){
-    p.board = grid(-1);
-    p.ships.forEach(s => { s.cells = []; s.placed = false; });
-    let ok = true;
-    for (let si = 0; si < p.ships.length && ok; si++){
-      let done = false;
-      for (let k = 0; k < 500; k++){
-        const h = Math.random() < .5, r = rand(N), c = rand(N);
-        if (canPlace(p, si, r, c, h)){ place(p, si, r, c, h); done = true; break; }
-      }
-      if (!done) ok = false;
-    }
-    if (ok) return;
-  }
-}
-const horizOf = s => s.cells.length < 2 || s.cells[0][0] === s.cells[1][0];
-
-/* ---------- 棋盤繪製 ---------- */
-function buildGrid(el, h = {}){
-  el.innerHTML = ''; el._cells = grid(null); el._sig = null;
-  el.style.gridTemplateColumns = `minmax(14px,.55fr) repeat(${N},1fr)`;
-  const put = (node, r, c) => { node.style.gridRow = r; node.style.gridColumn = c; el.appendChild(node); };
-  put(Object.assign(document.createElement('div'), {className:'lbl'}), 1, 1);
-  for (let c = 0; c < N; c++) put(Object.assign(document.createElement('div'), {className:'lbl', textContent:L[c]}), 1, c + 2);
-  for (let r = 0; r < N; r++){
-    put(Object.assign(document.createElement('div'), {className:'lbl', textContent:r + 1}), r + 2, 1);
-    for (let c = 0; c < N; c++){
-      const b = document.createElement('button');
-      b.className = 'cell'; b._st = ''; b.setAttribute('aria-label', coord(r, c));
-      if (h.click) b.addEventListener('click', () => h.click(r, c));
-      if (h.enter) b.addEventListener('mouseenter', () => h.enter(r, c));
-      el._cells[r][c] = b; put(b, r + 2, c + 2);
-    }
-  }
-  el.onmouseleave = h.leave || null;
-}
-function renderShips(el, p, mode, selIdx = -1){
-  const list = p.ships.map((s, i) => ({s, i})).filter(({s}) => s.placed && (mode !== 'enemy' || s.hits === s.size));
-  const sig = p.team + '|' + list.map(({s, i}) => `${i}:${s.cells[0]}:${horizOf(s)}:${s.hits === s.size}:${i === selIdx}`).join('|');
-  if (el._sig === sig) return; el._sig = sig;
-  el.querySelectorAll('.shipv').forEach(x => x.remove());
-  list.forEach(({s, i}) => {
-    const h = horizOf(s), [r, c] = s.cells[0], dead = s.hits === s.size;
-    const d = document.createElement('div');
-    d.className = 'shipv' + (dead ? ' sunk' : '') + (i === selIdx ? ' sel' : '');
-    d.style.gridRow = `${r + 2} / span ${h ? 1 : s.size}`;
-    d.style.gridColumn = `${c + 2} / span ${h ? s.size : 1}`;
-    d.style.animationDelay = `${-i * .45}s`;
-    d.innerHTML = shipSVG(s.key, s.size, p.team, !h, dead);
-    el.appendChild(d);
-  });
-}
-function setMark(b, inc, sunk){
-  const st = inc === 2 ? 'h' : inc === 1 ? 'm' : '';
-  if (b._st === st) return;
-  b.innerHTML = st === 'h' ? HIT_SVG : st === 'm' ? MISS_SVG : '';
-  if (st && !b._st && b.firstChild) b.firstChild.classList.add('pop');
-  b._st = st;
-}
-function paintBoard(g, p, mode){
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){
-    const si = p.board[r][c], inc = p.inc[r][c], b = g._cells[r][c];
-    const sunk = inc === 2 && p.ships[si].hits === p.ships[si].size;
-    b.className = 'cell' + (inc === 1 ? ' miss' : '') + (inc === 2 ? ' hit' : '') + (sunk ? ' sunkc' : '');
-    setMark(b, inc, sunk);
-  }
-  renderShips(g, p, mode);
-}
-function miniShip(s, team, h, dead){ return `<span class="mini" style="width:${s.size * h}px;height:${h}px">${shipSVG(s.key, s.size, team, false, dead)}</span>`; }
-function paintFleet(el, p, mine){
-  el.innerHTML = p.ships.map(s => {
-    const dead = s.hits === s.size;
-    return `<span class="fchip${dead ? ' dead' : ''}">${miniShip(s, p.team, 14, dead)}${s.name}${mine && !dead ? `<em>${s.size - s.hits}/${s.size}</em>` : ''}</span>`;
-  }).join('');
-}
-
-/* ---------- 畫面切換 ---------- */
-function setTeam(i){ document.body.classList.toggle('t1', i === 1); }
-function show(id){
-  document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id);
-  document.body.classList.toggle('compact', id !== 's-setup');
-  if (id === 's-setup') setTeam(0);
-  window.scrollTo(0, 0);
-}
-/* ---------- 換人密碼 ---------- */
-const normPw = s => (s || '').replace(/[^0-9]/g, '').slice(0, 3);
-let pwMode = 'off', pwPlayer = null, pwNext = null;
-function updatePassBtn(){
-  const a = $('pw1').value.length, b = $('pw2').value.length;
-  $('btn-pass').disabled = pwMode === 'set' ? (a !== 3 || b !== 3) : pwMode === 'check' ? a !== 3 : false;
-}
-function setupPw(idx){
-  const p = P[idx];
-  if (p.pw && !/^[0-9]{3}$/.test(p.pw)) p.pw = null; // 舊版字母密碼改為重新設定
-  pwPlayer = p;
-  pwMode = cfg.pw === false ? 'off' : (p.pw ? 'check' : 'set');
-  $('pw-box').hidden = pwMode === 'off';
-  $('pw-forgot').hidden = pwMode !== 'check';
-  $('pw2').hidden = pwMode !== 'set';
-  $('pw1').value = $('pw2').value = ''; $('pw-err').textContent = '';
-  $('pw1').placeholder = pwMode === 'set' ? '設定密碼' : '000';
-  $('pw-label').textContent = pwMode === 'set'
-    ? `${p.name}，請設定 3 位數字當密碼，之後每次換到你都要輸入。`
-    : `${p.name}，請輸入你的 3 位數字密碼`;
-  updatePassBtn();
-}
-function pwFail(msg){
-  $('pw-err').textContent = msg;
-  $('pw1').value = $('pw2').value = '';
-  shake($('pw-box')); updatePassBtn();
-  try { $('pw1').focus(); } catch(e){}
-}
-function passGo(){
-  if (pwMode === 'set'){
-    const a = normPw($('pw1').value), b = normPw($('pw2').value);
-    if (a.length !== 3) return pwFail('密碼要剛好 3 位數字');
-    if (a !== b) return pwFail('兩次輸入的密碼不一樣，請重新輸入');
-    pwPlayer.pw = a;
-  } else if (pwMode === 'check'){
-    if (normPw($('pw1').value) !== pwPlayer.pw) return pwFail('密碼不對喔！再試一次');
-  }
-  pwMode = 'off'; $('pw1').value = $('pw2').value = '';
-  const next = pwNext; pwNext = null; next && next();
-}
-function showPass(team, title, msg, btn, next){
-  const p = P[team];
-  setTeam(p ? p.team : team);
-  $('pass-ava').innerHTML = captainSVG(p ? p.team : team);
-  $('pass-title').textContent = title;
-  // 提醒：對手重設過密碼
-  const other = P[1 - team];
-  if (other && other.pwReset){ msg = (msg ? msg + '　' : '') + `注意：${other.name} 剛剛重設過密碼。`; other.pwReset = false; }
-  $('pass-msg').textContent = msg;
-  $('btn-pass').textContent = btn;
-  pwNext = next;
-  $('btn-pass').onclick = passGo;
-  setupPw(team);
-  show('s-pass');
-  sfx.play('turn');
-}
-
-/* ---------- 佈陣 ---------- */
-function nextUnplaced(p){ const i = p.ships.findIndex(s => !s.placed); return i === -1 ? null : i; }
-function updateRotateBtn(){ $('btn-rotate').textContent = horiz ? '↔ 橫向' : '↕ 直向'; }
-function startPlace(i){
-  phase = 'place'; placeIdx = i; sel = nextUnplaced(P[i]); horiz = true; hover = null;
-  setTeam(P[i].team);
-  $('place-title').textContent = `${P[i].name}・${tName(P[i])}：把船藏好！`;
-  $('place-hint').textContent = isTouch()
-    ? '選一艘船，點格子預覽位置（點的那格是船尾），再點一次或按「確認放置」。點已放好的船可以拿起來重放。'
-    : '選一艘船，點格子放置（點的那格是船尾）。點已放好的船可以拿起來重放。按 R 鍵或「橫向／直向」切換方向。';
-  updateRotateBtn(); paintPlace(); show('s-place');
-}
-function paintPlace(){
-  const p = P[placeIdx], g = $('place-grid');
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){ g._cells[r][c].className = 'cell'; setMark(g._cells[r][c], 0, false); }
-  if (hover && sel !== null){
-    const [hr, hc] = hover, ok = canPlace(p, sel, hr, hc, horiz);
-    for (const [y, x] of cellsFor(p.ships[sel].size, hr, hc, horiz))
-      if (inB(y, x)) g._cells[y][x].classList.add(ok ? 'pv-ok' : 'pv-bad');
-  }
-  renderShips(g, p, 'all', sel === null ? -1 : sel);
-  const list = $('ship-list'); list.innerHTML = '';
-  p.ships.forEach((s, i) => {
-    const b = document.createElement('button');
-    b.className = 'shipcard' + (i === sel ? ' active' : '');
-    b.innerHTML = `${miniShip(s, p.team, 20, false)}<span class="sc-t"><b>${s.name}</b><small>${s.type}・${s.size} 格</small><small class="desc">${s.desc}</small></span><span class="st${s.placed ? ' ok' : ''}">${s.placed ? '就位' : '待命'}</span>`;
-    b.onclick = () => { sel = i; sfx.play('click'); paintPlace(); };
-    list.appendChild(b);
-  });
-  $('btn-ready').disabled = p.ships.some(s => !s.placed);
-  const showConfirm = isTouch() && hover && sel !== null;
-  $('btn-confirm').hidden = !showConfirm;
-  if (showConfirm) $('btn-confirm').disabled = !canPlace(p, sel, hover[0], hover[1], horiz);
-  save('place');
-}
-function placeClick(r, c){
-  const p = P[placeIdx], o = p.board[r][c];
-  if (o !== -1 && o !== sel){
-    const s = p.ships[o];
-    horiz = horizOf(s);
-    removeShip(p, o); sel = o; hover = null; updateRotateBtn(); sfx.play('rotate'); paintPlace(); return;
-  }
-  if (sel === null) return;
-  if (isTouch() && !same(hover, r, c)){ hover = [r, c]; paintPlace(); return; }
-  commitPlace(r, c);
-}
-function commitPlace(r, c){
-  const p = P[placeIdx];
-  if (sel === null || !canPlace(p, sel, r, c, horiz)) return;
-  place(p, sel, r, c, horiz); sfx.play('place');
-  sel = nextUnplaced(p);
-  if (isTouch()) hover = null;
-  paintPlace();
-}
-
-/* ---------- 對戰 ---------- */
-function say(text, kind = ''){ const el = $('say'); $('say-text').textContent = text; el.className = 'say ' + kind; popEl(el); }
-function startTurn(){
-  phase = 'battle'; locked = false; lastShots = []; aim = null; busy = false;
-  $('btn-fire').hidden = true; $('btn-end').hidden = true;
-  save('battle');
-  const me = P[cp];
-  setTeam(me.team);
-  $('turn-ava').innerHTML = captainSVG(me.team);
-  $('turn-title').textContent = `${me.name} 的回合`;
-  $('turn-rule').textContent = `${tName(me)}・${cfg.chain ? '命中可連開' : '每回合一砲'}`;
-  say(isTouch() ? `${TEAMS[me.team].cap}：選一格瞄準，再點一次開砲！` : `${TEAMS[me.team].cap}：選一格開砲吧！`);
-  paintBattle(); show('s-battle');
-}
-function paintBattle(){
-  const me = P[cp], op = P[1 - cp];
-  paintBoard($('enemy-grid'), op, 'enemy');
-  paintBoard($('own-grid'), me, 'all');
-  $('enemy-grid').classList.toggle('locked', locked || busy);
-  if (aim && !locked) $('enemy-grid')._cells[aim[0]][aim[1]].classList.add('aim');
-  paintFleet($('enemy-fleet'), op, false);
-  paintFleet($('own-fleet'), me, true);
-}
-function fire(r, c){
-  if (phase !== 'battle' || locked || busy) return;
-  if (P[1 - cp].inc[r][c]) return;
-  if (isTouch() && !same(aim, r, c)){
-    aim = [r, c];
-    $('btn-fire').textContent = `開砲 ${coord(r, c)}`;
-    $('btn-fire').hidden = false;
-    sfx.play('click');
-    paintBattle(); return;
-  }
-  doFire(r, c);
-}
-function doFire(r, c){
-  if (phase !== 'battle' || locked || busy) return;
-  const me = P[cp], op = P[1 - cp];
-  if (op.inc[r][c]) return;
-  aim = null; $('btn-fire').hidden = true; busy = true;
-  me.shots++;
-  const si = op.board[r][c], k = coord(r, c);
-  let kind, text, win = false, ship = null;
-  if (si === -1){
-    op.inc[r][c] = 1; kind = 'miss'; text = `${k}　${pick(LINES.miss)}`; lastShots.push(`${k} 落空`); locked = true;
-  } else {
-    op.inc[r][c] = 2; me.hits++;
-    ship = op.ships[si]; ship.hits++;
-    if (ship.hits === ship.size){ kind = 'sunk'; text = `${k}　${pick(LINES.sunk)(ship.name)}`; lastShots.push(`${k} 擊沉${ship.name}`); }
-    else { kind = 'hit'; text = `${k}　${pick(LINES.hit)}`; lastShots.push(`${k} 命中`); }
-    win = op.ships.every(x => x.hits === x.size);
-    locked = win || !cfg.chain;
-  }
-  if (win) phase = 'over'; else save('battle');
-  $('enemy-grid').classList.add('locked');
-  sfx.play('fire');
-  const cell = $('enemy-grid')._cells[r][c];
-  launch(cell, () => {
-    busy = false;
-    paintBattle();
-    const {x, y} = center(cell);
-    if (kind === 'miss'){ splash(x, y); sfx.play('splash'); }
-    else if (kind === 'hit'){ explode(x, y, false); shake($('enemy-sea')); sfx.play('hit'); }
-    else {
-      explode(x, y, true); shake($('enemy-sea')); sfx.play('sunk');
-      const mid = ship.cells[Math.floor(ship.size / 2)];
-      const m = center($('enemy-grid')._cells[mid[0]][mid[1]]); bubbles(m.x, m.y);
-    }
-    say(text + (!locked ? '　再來一砲！' : ''), kind);
-    if (win){ setTimeout(() => gameOver(cp), 1500); return; }
-    $('btn-end').hidden = !locked;
-  });
-}
-function endTurn(){
-  if (busy) return;
-  handoffMsg = `${P[cp].name} 上回合：${lastShots.join('、')}`;
-  cp = 1 - cp; locked = false;
-  save('battle');
-  showPass(cp, `請把裝置交給 ${P[cp].name}`, handoffMsg, `我是 ${P[cp].name}，開始回合`, startTurn);
-}
-function gameOver(w, reason){
-  clearSave(); phase = 'over'; busy = false;
-  const win = P[w];
-  setTeam(win.team);
-  $('trophy').innerHTML = SHELL_SVG;
-  $('over-title').textContent = `金貝殼歸${tName(win)}！${win.name} 獲勝！`;
-  const rate = p => p.shots ? Math.round(p.hits / p.shots * 100) : 0;
-  $('over-stats').textContent = (reason ? reason + '。' : '') + P.map(p => `${p.name}：開砲 ${p.shots} 次，命中率 ${rate(p)}%`).join('　｜　');
-  [0, 1].forEach(i => { $('over-n' + i).textContent = `${P[i].name}・${tName(P[i])}`; paintBoard($('over-g' + i), P[i], 'all'); });
-  show('s-over');
-  sfx.play('win'); confetti();
-}
-
-/* ================= 綁定 ================= */
-function rebuildGrids(){
-  buildGrid($('place-grid'), {
-    click: placeClick,
-    enter: (r, c) => { if (isTouch()) return; hover = [r, c]; paintPlace(); },
-    leave: () => { if (isTouch()) return; hover = null; paintPlace(); }
-  });
-  buildGrid($('enemy-grid'), {click: fire});
-  buildGrid($('own-grid'));
-  buildGrid($('over-g0'));
-  buildGrid($('over-g1'));
-}
-rebuildGrids();
-document.querySelectorAll('[data-cap]').forEach(el => el.innerHTML = captainSVG(+el.dataset.cap));
-const updateFleetInfo = () => { $('fleet-info').textContent = '艦隊：' + fleetText(+$('opt-size').value); };
-$('opt-size').onchange = updateFleetInfo; updateFleetInfo();
-sfx.paintIcons();
-$('btn-sound').onclick = () => sfx.toggle();
-$('btn-music').onclick = () => sfx.toggleMusic();
-
-$('btn-start').onclick = () => {
-  if (loadSave() && !confirm('開新局會覆蓋尚未結束的那一局，確定嗎？')) return;
-  clearSave();
-  cfg = {noAdj:$('opt-noadj').checked, chain:$('opt-chain').checked, size:+$('opt-size').value, pw:$('opt-pw').checked};
-  N = cfg.size; rebuildGrids();
-  P = [newPlayer($('n1').value.trim() || '玩家一', 0), newPlayer($('n2').value.trim() || '玩家二', 1)];
-  showPass(0, `請把裝置交給 ${P[0].name}`, '另一位船長請先轉過頭去，不可以偷看喔！', `我是 ${P[0].name}，開始佈陣`, () => startPlace(0));
-};
-$('btn-rotate').onclick = () => { horiz = !horiz; updateRotateBtn(); sfx.play('rotate'); paintPlace(); };
-$('btn-random').onclick = () => { randomPlace(P[placeIdx]); sel = null; hover = null; sfx.play('place'); paintPlace(); };
-$('btn-clear').onclick = () => { const p = P[placeIdx]; p.board = grid(-1); p.ships.forEach(s => { s.cells = []; s.placed = false; }); sel = 0; hover = null; paintPlace(); };
-$('btn-confirm').onclick = () => { if (hover) commitPlace(hover[0], hover[1]); };
-$('btn-ready').onclick = () => {
-  if (placeIdx === 0){
-    showPass(1, `請把裝置交給 ${P[1].name}`, `${P[0].name} 已經把船藏好了。`, `我是 ${P[1].name}，開始佈陣`, () => startPlace(1));
-  } else {
-    cp = 0; locked = false; handoffMsg = ''; phase = 'battle';
-    save('battle');
-    showPass(0, `雙方就位！請把裝置交給 ${P[0].name}`, `${tName(P[0])}先攻，祝好運！`, `我是 ${P[0].name}，開始回合`, startTurn);
-  }
-};
-$('btn-fire').onclick = () => { if (aim) doFire(aim[0], aim[1]); };
-$('btn-end').onclick = endTurn;
-$('btn-again').onclick = () => { phase = 'setup'; refreshResume(); show('s-setup'); };
-$('btn-pause').onclick = pauseGame;
-$('btn-pause-place').onclick = pauseGame;
-$('btn-surrender').onclick = () => {
-  if (phase !== 'battle' || busy) return;
-  if (!confirm(`${P[cp].name} 確定要投降嗎？對局會直接結束。`)) return;
-  gameOver(1 - cp, `${P[cp].name} 舉白旗投降`);
-};
-$('btn-resume').onclick = resume;
-['pw1', 'pw2'].forEach(id => {
-  $(id).addEventListener('input', e => { e.target.value = normPw(e.target.value); $('pw-err').textContent = ''; updatePassBtn(); });
-  $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !$('btn-pass').disabled) passGo(); });
+pic('dragon','餅乾小龍',({add,line})=>{
+const M=p=>T(p,-1,960,0,1),both=(p,w,f)=>{add(p,w,f);add(M(p),w,f)};
+const wing='M370 560 C300 470 210 450 140 470 C168 498 166 520 142 548 C180 550 195 570 188 604 C225 592 250 600 262 630 C300 606 340 612 390 650Z';
+const fin='M325 345 C270 305 220 305 185 326 C212 348 212 370 196 396 C232 394 246 410 244 438 C280 434 310 424 330 412Z';
+const horn='M368 282 C328 226 316 170 338 122 C388 146 424 190 436 246Z';
+add(E(800,190,112));add(E(765,160,24));add(E(835,215,32));add(E(790,255,14));
+add(cloud);add(T(cloud,.62,520,10));add(T(cloud,.7,760,260));
+[[70,80,30],[270,60,24],[95,320,34],[640,170,20],[935,90,26],[250,265,18],[905,345,0]].forEach(a=>a[2]&&add(star(...a)));
+add('M20 650 C150 560 300 600 420 650 C600 580 800 570 980 640 L980 990 L20 990Z');
+add('M20 790 C200 730 350 800 500 790 C700 780 850 730 980 800 L980 990 L20 990Z');
+add('M395 840 C420 880 405 920 380 985 L605 985 C580 920 570 880 595 840Z');
+add('M180 826 C190 700 330 664 490 664 C650 664 800 700 810 826 C810 878 180 878 180 826Z');
+add('M215 848 C330 815 660 815 775 848 C700 872 290 872 215 848Z',5);
+[[262,770,32],[345,718,20],[655,790,30],[742,790,22],[345,800,18]].forEach(a=>add(E(a[0],a[1],a[2],a[2]*.8)));
+both(wing);['M370 575 C300 520 220 500 166 508','M375 600 C310 560 250 560 190 575'].forEach(p=>{line(p);line(M(p))});
+add('M570 640 C660 700 740 700 785 650 C808 625 814 604 812 580 L852 582 C862 650 832 720 770 745 C690 775 610 762 550 742Z');
+add('M832 596 C776 566 786 500 836 462 C884 502 892 566 832 596Z');line('M832 594 L835 505');
+add('M480 440 C575 440 615 560 612 640 C608 720 550 752 480 752 C410 752 352 720 348 640 C345 560 385 440 480 440Z');
+add(E(480,630,88,108));line('M397 594 Q480 612 563 594');line('M393 650 Q480 672 567 650');line('M415 702 Q480 722 545 702');
+both(E(392,738,66,40));['M358 764 L362 746','M386 772 L388 752','M414 768 L414 750'].forEach(p=>{line(p);line(M(p))});
+add(star(480,592,84,.62));add(star(480,592,56,.62),4);
+both('M372 548 C352 580 372 632 420 634 C450 634 452 600 428 594 C412 590 408 572 412 552Z');
+both(horn);['M333 190 Q366 196 394 180','M346 234 Q384 236 418 212'].forEach(p=>{line(p);line(M(p))});
+add('M436 246 C424 196 450 166 480 140 C510 166 536 196 524 246Z');
+both(fin);['M320 372 Q262 350 212 352','M322 392 Q280 388 240 404'].forEach(p=>{line(p);line(M(p))});
+add('M480 225 C592 225 662 290 662 380 C662 470 582 515 480 515 C378 515 298 470 298 380 C298 290 368 225 480 225Z',7);
+add(E(480,268,20,15));add(E(437,284,13,10));add(E(523,284,13,10));
+both(E(398,360,40,46));both(E(404,366,27,33),5);
+[404,556].forEach(x=>{add(E(x,370,15,20),4,'#000');add(E(x-7,357,9),3)});
+line('M362 300 Q385 284 412 294',6);line('M598 300 Q575 284 548 294',6);
+both(E(342,438,28,18),4);
+add(E(480,440,84,54));add(E(452,418,7,5),3,'#000');add(E(508,418,7,5),3,'#000');
+add('M500 460 L508 482 L522 454Z',4);line('M432 450 Q480 482 530 448',6);
+add('M20 925 C90 895 140 935 200 915 C280 895 330 940 400 930 C500 915 560 945 640 925 C720 905 790 940 860 915 C910 900 950 920 980 915 L980 990 L20 990Z');
+const mush=(x,y,s)=>{const t=p=>T(p,s,x,y);add(t('M-22 0 C-16 30 -20 60 -28 84 L28 84 C20 60 16 30 22 0Z'));add(t('M-70 4 C-66 -60 66 -60 70 4 C60 20 -60 20 -70 4Z'));add(t(E(-28,-16,12)),4);add(t(E(22,-22,14)),4)};
+mush(110,850,1);mush(178,890,.6);mush(890,850,.95);
+const flower=(x,y,r)=>{line(`M${x} ${y} Q${x+8} ${y+50} ${x} 975`);for(let i=0;i<5;i++){const a=i*Math.PI*.4-Math.PI/2;add(E(+(x+r*Math.cos(a)).toFixed(1),+(y+r*Math.sin(a)).toFixed(1),r*.66))}add(E(x,y,r*.55))};
+flower(280,905,24);flower(700,900,26);flower(790,930,18);
 });
-$('pw-forgot').onclick = () => {
-  if (!pwPlayer) return;
-  if (!confirm(`確定要重設 ${pwPlayer.name} 的密碼嗎？\n重設後請重新設定新密碼，對手下次換人時會看到「已重設密碼」的提醒。`)) return;
-  pwPlayer.pw = null; pwPlayer.pwReset = true;
-  setupPw(P.indexOf(pwPlayer));
-};
-$('btn-discard').onclick = () => { if (!confirm('確定捨棄這局？捨棄後無法復原。')) return; clearSave(); refreshResume(); };
-document.addEventListener('click', e => { const b = e.target.closest('.btn'); if (b && !['btn-random','btn-rotate','btn-fire'].includes(b.id)) sfx.play('click'); });
-document.addEventListener('keydown', e => {
-  if (phase === 'place' && (e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT'){
-    horiz = !horiz; updateRotateBtn(); sfx.play('rotate'); paintPlace();
-  }
+
+pic('batty','雨傘小蝙蝠',({add,line,both,lines,eye,sky})=>{
+sky([[150,120,.9],[850,120,.9]]);
+[[90,300],[170,430],[80,560],[900,300],[840,440],[930,570],[130,720],[880,740]].forEach(a=>add(put(DROP,...a,.6)));
+add('M20 850 Q260 800 500 850 T980 840 L980 990 L20 990Z'.replace('T980 840','Q740 900 980 840'));
+add(E(500,915,300,44));add(E(500,915,210,26),5);
+both('M390 610 C320 500 200 480 110 540 C150 560 160 600 140 640 C190 630 225 655 225 700 C265 670 310 680 330 720 C350 690 380 690 410 710Z');
+lines('M390 620 Q270 540 140 545');lines('M395 650 Q300 600 190 640');
+both(tube([[440,810],[430,870]],26,24));both(E(416,890,48,24));
+add('M500 540 C610 540 640 640 630 710 C620 800 570 840 500 840 C430 840 380 800 370 710 C360 640 390 540 500 540Z');
+add(E(500,725,78,90));add(put(HEART,500,720,.7));
+both('M350 440 C270 380 250 290 280 210 C360 240 420 310 440 380Z');both('M350 400 C305 355 290 310 298 262 C345 290 385 330 400 372Z',5);
+add('M500 330 C620 330 680 400 680 480 C680 570 600 610 500 610 C400 610 320 570 320 480 C320 400 380 330 500 330Z',7);
+add('M450 338 C445 300 470 285 480 262 C495 285 505 285 520 255 C530 290 555 300 550 338 C520 352 480 352 450 338Z');
+eye(425,465,40);eye(575,465,40);both(E(372,538,26,16),4);
+line('M380 405 L448 420',7);line('M620 405 L552 420',7);
+add(put(HEART,500,512,.26),4);line('M435 545 Q500 592 565 545',6);add('M455 556 L466 582 L482 566Z',4);add('M545 556 L534 582 L518 566Z',4);
+line('M728 800 L728 250',16);add(tube([[728,790],[732,840],[768,838],[770,805]],11));
+add(tube([[610,640],[670,690],[724,660]],26,24));
+add('M470 260 C500 110 640 50 728 50 C816 50 940 110 975 260 C935 225 880 225 852 262 C820 225 770 225 728 262 C690 225 635 225 604 262 C570 225 510 225 470 260Z');
+line('M728 50 C650 90 610 170 604 262');line('M728 50 C810 90 848 170 852 262');line('M728 50 L728 262');add(E(728,46,12,16));
 });
-refreshResume();
+
+pic('teacat','茶杯貓',({add,line,both,lines,eye,cat})=>{
+for(let i=0;i<7;i++){const x=70+i*124;add(poly([x,70],[x+112,70],[x+56,165]))}line('M20 70 L980 70',7);
+add(put(HEART,130,330,.9));add(put(HEART,870,330,.9));add(put(HEART,210,460,.5));add(put(HEART,800,470,.5));
+add('M20 790 L980 790 L980 990 L20 990Z');[200,420,640,860].forEach(x=>line(`M${x} 790 L${x-60} 990`,4));
+add(E(500,880,370,66));add(E(500,872,270,40),5);
+add('M745 600 C900 560 930 760 690 790 L700 740 C840 720 840 630 745 655Z');
+add(E(500,560,270,54));
+both('M345 330 C325 250 330 200 350 170 C400 190 445 230 460 280Z');both('M362 300 C352 255 353 230 361 210 C390 225 415 250 425 275Z',5);
+add('M500 250 C630 250 700 330 700 420 C700 530 610 590 500 590 C390 590 300 530 300 420 C300 330 370 250 500 250Z',7);
+add('M470 252 L500 320 L530 252 Q500 246 470 252Z');add('M420 264 L440 318 L456 254Z');add('M580 264 L560 318 L544 254Z');
+add('M304 390 L362 404 L301 430Z');add('M696 390 L638 404 L699 430Z');
+eye(415,410,42);eye(585,410,42);both(E(355,486,28,17),4);
+add(E(500,486,70,46));add('M482 460 Q500 452 518 460 Q512 480 500 482 Q488 480 482 460Z',4);line('M500 482 L500 494');cat(500,494,32);
+lines('M345 455 L240 440',4);lines('M345 472 L236 486',4);
+add('M230 560 C270 640 730 640 770 560 C768 740 670 872 500 872 C330 872 232 740 230 560Z',7);
+add('M238 640 C300 712 700 712 762 640 L748 706 C690 774 310 774 252 706Z');
+[330,415,500,585,670].forEach((x,i)=>add(star(x,[706,724,732,724,706][i],24)));
+both('M372 560 C360 620 372 650 405 650 C440 650 450 620 440 566 C430 530 384 530 372 560Z');lines('M394 648 L394 626',4);lines('M418 648 L418 626',4);
+add(box(120,845,70,56,10));add(box(165,800,64,54,10));
+add(E(850,860,58,48));[[835,845],[868,850],[850,880],[828,872],[874,876]].forEach(a=>add(E(...a,7),3));
+});
+
+pic('robot','園丁機器人',({add,line,both,lines,sky,plant,bloom})=>{
+add(E(170,180,80));for(let i=0;i<8;i++)add(put('M-18 -95 L18 -95 L0 -140Z',170,180,1,i*45));
+sky([[800,160,1],[430,90,.55]]);
+add('M20 700 C200 620 380 640 520 700 C700 640 860 630 980 690 L980 990 L20 990Z');
+add('M20 850 C300 800 700 800 980 850 L980 990 L20 990Z');
+both(box(395,750,60,110,10));lines('M395 786 L455 786');lines('M395 822 L455 822');both('M360 905 C360 850 480 850 480 905Z');
+add(tube([[345,540],[250,580],[230,680]],28));add(tube([[655,540],[750,540],[770,440]],28));
+[[306,551],[254,577],[234,628]].forEach((a,i)=>line(put('M-28 0 L28 0',...a,1,[75,40,5][i])));
+add(box(330,490,340,290,46),7);add(box(385,540,230,170,24));
+add(E(445,610,38));line('M445 610 L468 586',7);add(E(445,610,8),3);[520,555,590].forEach(x=>add(E(x,590,13),4));add(box(505,625,90,24,10),5);add(box(505,662,90,24,10),5);
+add(put(HEART,350,755,0));
+add(box(460,440,80,52,8));line('M460 466 L540 466');
+both(box(282,300,44,90,14));add(box(318,210,364,240,70),7);add(box(358,250,284,160,50));
+add(E(430,322,34,40));add(E(570,322,34,40));both(E(430,326,18,22),4,'#000');both(E(424,316,7),2);
+both(E(385,375,18,10),4);line('M460 365 Q500 405 540 365',6);
+line('M500 210 L500 150',10);add(E(500,130,26));both(tube([[400,212],[390,180],[360,170]],9));
+add('M190 690 L276 690 L262 790 L204 790Z');add(box(180,672,106,30,8));
+add(put(LEAF,233,672,.8,-45));add(put(LEAF,233,672,.8,45));add(put(LEAF,233,672,1,0));
+add('M735 365 L880 365 L866 460 L750 460Z');add(tube([[878,385],[930,370],[950,335]],12));add(tube([[738,385],[694,390],[700,440],[752,440]],9));add(E(950,328,26,14));
+[[945,385],[915,430],[955,450]].forEach(a=>add(put(DROP,...a,.36),4));
+plant(110,820,34);plant(890,800,38);plant(770,860,26);plant(600,905,20);plant(330,920,18);
+});
+
+pic('whale','背著小屋的鯨魚',({add,line,both,lines,eye,dot,sky})=>{
+sky([[170,140,1],[830,190,.85]],[]);
+add(E(360,110,58));
+add('M20 560 Q100 520 180 560 Q260 600 340 560 Q420 520 500 560 Q580 600 660 560 Q740 520 820 560 Q900 600 980 560 L980 990 L20 990Z');
+add('M800 620 C860 560 850 480 800 420 C860 410 900 440 915 480 C935 440 965 430 975 425 C985 520 930 590 880 680Z');
+add('M110 590 C110 430 260 390 420 390 C620 390 720 520 800 600 C840 640 870 640 900 620 C890 760 740 830 500 830 C250 830 110 760 110 590Z',7);
+add('M128 680 C250 740 480 740 640 690 C620 780 560 826 480 830 C260 830 150 770 128 680Z');
+['M210 710 Q230 780 290 814','M310 728 Q325 790 370 826','M410 730 Q420 790 450 830','M510 720 Q515 780 530 828'].forEach(p=>line(p));
+eye(265,580,42);line('M218 518 Q255 496 300 510',6);add(E(215,650,30,17),4);line('M128 655 Q160 690 220 690',6);
+add('M520 690 C560 740 640 790 700 770 C710 720 660 660 600 640Z');line('M590 690 Q630 740 672 748');
+[[640,560,20],[690,600,14],[600,520,12],[720,650,10]].forEach(a=>add(E(...a)));
+add('M330 402 C350 360 590 360 620 440 C540 470 400 440 330 402Z');
+add(box(415,270,120,125,4));add(poly([390,280],[475,190],[560,280]));add(box(505,195,24,46,2));add(box(455,325,40,70,14));add(E(475,250,15),4);
+add(tube([[582,410],[580,350],[590,310]],10,7));[-75,-30,20,70].forEach(d=>add(put(LEAF,590,312,.6,d)));
+add(tube([[250,408],[250,350],[200,300]],13,9));add(put(DROP,175,275,.7,-30));add(put(DROP,255,290,.7));add(put(DROP,320,330,.6,40));
+add('M20 800 Q110 760 200 800 Q290 840 380 800 Q470 760 560 800 Q650 840 740 800 Q830 760 980 800 L980 990 L20 990Z');
+add('M20 890 Q140 850 260 890 Q380 930 500 890 Q620 850 740 890 Q860 930 980 890 L980 990 L20 990Z');
+add('M710 850 L900 850 L865 905 L745 905Z');line('M800 850 L800 735',7);add('M808 740 L880 832 L808 832Z');add('M792 760 L735 832 L792 832Z');
+add('M180 870 C220 835 280 840 305 870 C280 900 220 905 180 870Z');add('M300 870 L345 842 L345 898Z');dot(212,864,6);
+});
+
+pic('castle','彩虹城堡',({add,line,both,lines,sky,plant})=>{
+[430,375,320,265].forEach(r=>add(E(500,480,r)));
+sky([[130,200,.8],[880,180,.75]],[[500,90,0.1]].slice(1));
+add('M20 720 C250 640 750 640 980 720 L980 990 L20 990Z');
+const tower=(x,y,w,h,r)=>{add(box(x,y,w,h,3));add(poly([x-20,y+6],[x+w/2,y-r],[x+w+20,y+6]));line(`M${x+w/2} ${y-r} L${x+w/2} ${y-r-55}`,6);add(poly([x+w/2+2,y-r-55],[x+w/2+52,y-r-38],[x+w/2+2,y-r-20]))};
+tower(425,310,150,300,130);tower(300,400,100,300,110);tower(600,400,100,300,110);
+add(E(500,385,36));line('M500 349 L500 421',4);line('M464 385 L536 385',4);
+add('M240 560 L240 520 L285 520 L285 545 L330 545 L330 520 L375 520 L375 545 L420 545 L420 520 L465 520 L465 545 L535 545 L535 520 L580 520 L580 545 L625 545 L625 520 L670 520 L670 545 L715 545 L715 520 L760 520 L760 800 L240 800Z');
+tower(160,500,120,310,140);tower(720,500,120,310,140);
+both('M198 620 L198 580 C198 550 242 550 242 580 L242 620Z');both('M330 470 C330 440 370 440 370 470 L370 500 L330 500Z');
+both(box(165,660,60,26,2),4);both(box(210,705,68,26,2),4);both(box(165,750,60,26,2),4);both(box(310,600,66,26,2),4);both(box(290,690,66,26,2),4);both(box(330,740,60,26,2),4);
+add('M405 800 L405 680 C405 590 595 590 595 680 L595 800Z');add('M430 800 L430 690 C430 620 570 620 570 690 L570 800Z');line('M500 638 L500 800');lines('M430 720 L570 720',4);add(E(482,745,7),3);add(E(518,745,7),3);
+add(put(HEART,500,575,.5));
+add('M430 800 L570 800 C590 860 660 920 700 985 L300 985 C340 920 410 860 430 800Z');line('M418 840 Q500 862 582 840',4);line('M380 890 Q500 922 620 890',4);
+both(E(110,830,62,56));both(E(190,850,50,44));plant(250,895,24);plant(750,895,24);plant(130,920,22);plant(870,920,22);
+});
+
+pic('rocket','太空貓火箭',({add,line,both,lines,dot,cat,sky})=>{
+sky([],[[90,90,28],[330,110,20],[640,80,24],[920,420,26],[90,500,22],[250,640,18],[780,620,22],[900,660,14],[180,330,14],[690,300,14]]);
+add(E(820,210,100));line('M727 180 Q820 210 916 180');line('M723 232 Q820 262 916 232');add('M712 215 C640 250 640 290 720 290 C820 290 1000 200 970 155 C960 140 930 145 905 158 C940 170 850 240 770 250 C725 255 705 240 712 215Z');
+add(E(150,220,64));add(E(130,200,15));add(E(170,240,20));add(E(175,190,9));
+add('M20 850 C150 790 300 800 420 840 C600 800 800 790 980 850 L980 990 L20 990Z');[[130,890,40],[300,920,28],[720,900,44],[880,920,30],[590,945,24]].forEach(a=>{add(E(a[0],a[1],a[2],a[2]*.45));});
+add('M420 700 C390 790 430 830 440 900 C465 870 475 860 500 930 C525 860 535 870 560 900 C570 830 610 790 580 700Z');add('M455 700 C445 760 470 790 500 850 C530 790 555 760 545 700Z');
+both('M370 500 C290 540 265 620 275 730 C310 690 350 680 395 680Z');lines('M325 560 Q300 620 302 690');
+add('M500 90 C620 200 650 340 640 480 C635 580 610 660 590 700 L410 700 C390 660 365 580 360 480 C350 340 380 200 500 90Z',7);
+add('M500 90 C560 145 595 200 615 258 Q500 290 385 258 C405 200 440 145 500 90Z');
+add('M372 575 Q500 610 628 575 L610 645 Q500 675 390 645Z');add(box(425,690,150,36,10));
+add(E(500,410,112));add(E(500,410,88));
+add('M445 372 L440 318 L484 346Z');add('M555 372 L560 318 L516 346Z');add(E(500,412,72,64));dot(472,404,12);dot(528,404,12);add(E(500,430,9,7),3,'#000');cat(500,438,18);both(E(450,434,12,8),3);
+for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;add(E(f1(500+100*Math.cos(a)),f1(410+100*Math.sin(a)),6),3)}
+[440,500,560].forEach((x,i)=>add(star(x,i%2?628:620,20)));
+add('M482 560 C482 620 484 680 500 735 C516 680 518 620 518 560 C512 545 488 545 482 560Z');
+});
+
+pic('octopus','章魚樂手',({add,line,both,lines,eye,dot})=>{
+add('M20 860 C200 800 380 850 520 860 C700 820 850 830 980 870 L980 990 L20 990Z');
+both(tube([[110,880],[100,760],[60,660]],20,12));both(tube([[108,800],[160,720],[150,640]],16,11));
+[[130,170,30],[190,100,18],[90,260,16],[870,150,34],[800,90,18],[920,260,20],[260,210,14],[740,200,14]].forEach(a=>{add(E(...a));line(`M${a[0]-a[2]*.5} ${a[1]-a[2]*.2} Q${a[0]-a[2]*.4} ${a[1]-a[2]*.6} ${a[0]} ${a[1]-a[2]*.6}`,4)});
+const arm=(p,a,b)=>{add(tube(p,a,b));};
+arm([[400,600],[290,640],[190,560],[220,450]],42,20);arm([[600,600],[710,640],[810,560],[780,450]],42,20);
+arm([[420,640],[330,760],[210,760],[170,690]],42,18);arm([[580,640],[670,760],[790,760],[830,690]],42,18);
+arm([[450,660],[420,800],[330,880],[250,850]],44,18);arm([[550,660],[580,800],[670,880],[750,850]],44,18);
+[[300,655,13],[245,620,11],[330,785,13],[270,790,11],[215,765,9],[415,815,13],[370,870,11]].forEach(a=>both(E(...a),4));
+add('M500 180 C670 180 730 300 715 430 C705 520 680 560 640 640 C600 700 400 700 360 640 C320 560 295 520 285 430 C270 300 330 180 500 180Z',7);
+add(E(370,310,17,14));add(E(500,330,20,15));add(E(630,310,17,14));add(E(500,372,11,9));
+eye(415,420,52);eye(585,420,52);both(E(350,510,32,19),4);add('M445 520 Q500 540 555 520 C550 590 450 590 445 520Z');add('M470 562 Q500 540 530 562 Q500 580 470 562Z',4);
+lines('M365 345 Q405 325 445 345',6);
+add('M355 215 C400 120 600 120 645 215 C600 245 400 245 355 215Z');add(E(500,140,24));add('M340 215 Q500 265 660 215 L652 245 Q500 295 348 245Z');
+/* 搖鈴、沙鈴、鼓 */
+add(box(212,395,24,80,10));add(E(224,360,48,56));line('M178 345 Q224 365 270 345');line('M178 372 Q224 392 270 372');
+add(box(768,395,24,80,10));add(E(780,360,48,56));line('M734 345 Q780 365 826 345');line('M734 372 Q780 392 826 372');
+add('M390 800 L410 920 Q500 950 590 920 L610 800Z');add(E(500,800,112,32));line('M396 838 L440 925');line('M440 925 L490 832');line('M490 832 L545 930');line('M545 930 L606 830');
+const note=(x,y)=>{add(E(x,y,18,14));line(`M${x+17} ${y} L${x+17} ${y-70} L${x+48} ${y-56}`,7)};note(320,120);note(680,110);note(100,400);note(870,400);
+add(star(150,930,34,.55));add(star(860,935,30,.55));
+});
+
+pic('owl','月夜貓頭鷹',({add,line,both,lines,eye,sky})=>{
+add(E(500,400,350));add(E(270,230,36));add(E(770,300,44));add(E(215,420,24));add(E(760,560,28));
+sky([],[[80,90,28],[920,110,30],[70,600,22],[930,640,24],[900,850,0.1]].slice(0,4));
+add(tube([[10,830],[300,800],[650,820],[1000,760]],40,26));line('M60 820 Q160 800 250 808',4);line('M600 830 Q720 830 820 800',4);
+add(tube([[180,810],[130,890],[120,960]],18,10));add(tube([[800,810],[860,880],[900,960]],16,9));
+[[120,960,-150],[150,890,-100],[100,905,120],[860,890,90],[900,950,160],[890,920,-130],[250,780,-20],[900,760,20],[820,775,-15],[90,790,-25]].forEach(a=>add(put(LEAF,a[0],a[1],.72,a[2])));
+add(tube([[500,760],[500,930]],70,46));line('M470 800 L470 940');line('M530 800 L530 940');
+add('M500 250 C690 250 740 420 730 560 C720 720 620 800 500 800 C380 800 280 720 270 560 C260 420 310 250 500 250Z',7);
+add(E(500,620,150,165));
+for(let r=0;r<4;r++)for(let i=0;i<4-(r%2)+(r==3?-1:0);i++){const n=4-(r%2)+(r==3?-1:0),x=500+(i-(n-1)/2)*62,y=560+r*52;add(`M${x-31} ${y} C${x-31} ${y+50} ${x+31} ${y+50} ${x+31} ${y}Z`,5)}
+both('M285 480 C210 560 220 690 300 760 C370 720 380 580 330 480Z');lines('M262 590 Q300 615 345 590');lines('M262 650 Q300 675 340 650');lines('M282 706 Q305 722 326 706');
+both('M350 290 C310 240 300 180 310 140 C370 160 430 210 460 265Z');
+both(E(405,390,98));both(E(405,390,74),5);eye(405,390,48);eye(595,390,48);
+add('M468 430 Q500 410 532 430 Q524 480 500 500 Q476 480 468 430Z');
+both('M400 796 C395 830 410 845 425 825 C430 850 450 850 452 825 C465 845 482 830 472 796Z');
+add('M420 268 Q500 330 580 268 Q500 236 420 268Z');
+});
+
+pic('cupcake','草莓杯子蛋糕',({add,line,both,lines,dot,grin,sky,bloom})=>{
+for(let i=0;i<16;i++)add(poly([500,470],[f1(500+900*Math.cos(i*Math.PI/8)),f1(470+900*Math.sin(i*Math.PI/8))],[f1(500+900*Math.cos((i+1)*Math.PI/8)),f1(470+900*Math.sin((i+1)*Math.PI/8))]),5);
+add(tube([[500,900],[500,940]],70,90));add(E(500,890,370,56));add(E(500,880,310,38),5);
+add('M290 590 L345 860 Q500 905 655 860 L710 590Z',7);[[350,388],[420,442],[500,500],[580,558],[650,612]].forEach(a=>line(`M${a[0]} 620 L${a[1]} 878`));
+add('M250 600 C210 520 280 470 340 490 L660 490 C720 470 790 520 750 600 C720 650 670 640 645 610 C620 655 560 655 535 615 C515 655 455 655 430 615 C400 655 350 650 330 612 C300 645 265 635 250 600Z');
+add('M310 500 C270 430 330 370 390 385 L610 385 C670 370 730 430 690 500 C640 540 360 540 310 500Z');
+add('M370 395 C340 330 400 280 450 295 L550 295 C600 280 660 330 630 395 C590 425 410 425 370 395Z');
+add('M430 300 C420 250 480 240 500 200 C530 240 580 250 570 300 C540 322 460 322 430 300Z');
+add('M500 245 C430 235 420 150 450 120 C480 100 520 100 550 120 C580 150 570 235 500 245Z');[[475,150],[525,150],[500,180],[480,206],[520,206]].forEach(a=>add(E(...a,6,8),3));
+add('M500 125 C470 130 440 115 435 90 C465 85 480 92 490 104 C490 80 496 66 515 55 C522 75 518 92 512 104 C525 92 545 88 566 94 C556 118 530 130 500 125Z');
+[[350,450,20],[430,350,-30],[580,350,40],[640,450,-20],[500,440,80],[300,560,30],[400,560,-40],[600,560,20],[700,560,-30],[500,365,10]].forEach(a=>add(put(box(-20,-7,40,14,7),a[0],a[1],1,a[2]),4));
+dot(440,725,20);dot(560,725,20);both(E(395,765,26,16),4);add('M470 755 Q500 765 530 755 C528 800 472 800 470 755Z',5);
+const candy=(x,y,d)=>{add(put('M-45 0 L-95 -34 L-88 34Z',x,y,1,d));add(put('M45 0 L95 -34 L88 34Z',x,y,1,d));add(E(x,y,50));line(put('M-20 -44 Q10 0 -20 44',x,y,1,d));line(put('M20 -44 Q46 0 20 44',x,y,1,d))};candy(150,230,-25);candy(850,240,25);
+add(put(HEART,140,500,.9,-10));add(put(HEART,860,510,.9,10));bloom(130,780,38);bloom(870,780,38);add(star(300,110,34));add(star(720,110,34));
+});
+
+pic('trike','三角龍寶寶',({add,line,both,lines,eye,grin,sky,plant})=>{
+sky([[150,110,.8]],[]);
+add('M560 520 L700 230 Q770 260 840 230 L980 500 L980 560 L560 560Z');add('M700 230 Q770 260 840 230 L868 286 Q840 330 815 290 Q790 350 760 296 Q720 340 678 276Z');add(E(770,160,50,40));add(E(830,110,38,30));
+add('M20 560 C250 490 500 540 980 540 L980 990 L20 990Z');add('M20 830 C300 780 700 790 980 840 L980 990 L20 990Z');
+add(tube([[640,720],[780,740],[860,680],[900,590]],60,12));
+both(tube([[400,780],[390,880]],52,54));both('M336 900 C336 870 366 868 372 896 C376 868 404 868 410 896 C414 868 446 868 446 900 L446 925 L336 925Z');
+add(E(500,720,190,160),7);add(E(500,760,120,112));line('M388 730 Q500 755 612 730');line('M384 780 Q500 808 616 780');line('M405 830 Q500 855 595 830');
+add('M500 110 C560 110 580 150 590 160 C640 150 680 180 690 215 C740 225 765 265 755 310 C795 345 795 400 765 430 C775 490 735 530 690 530 L310 530 C265 530 225 490 235 430 C205 400 205 345 245 310 C235 265 260 225 310 215 C320 180 360 150 410 160 C420 150 440 110 500 110Z',7);
+both(E(310,300,34));both(E(292,410,30));both(E(390,218,26));add(E(500,175,26));
+add('M500 250 C630 250 690 340 690 440 C690 560 610 620 500 620 C390 620 310 560 310 440 C310 340 370 250 500 250Z',7);
+both('M360 330 C330 260 330 200 345 140 C400 190 430 240 435 290Z');lines('M337 215 Q365 220 385 200',4);lines('M342 268 Q380 268 410 245',4);
+eye(405,420,42);eye(595,420,42);add(E(500,520,120,76));add('M462 470 C470 430 485 400 500 380 C515 400 530 430 538 470 Q500 486 462 470Z');
+add(E(452,500,8,6),3,'#000');add(E(548,500,8,6),3,'#000');line('M430 530 Q500 590 570 530',6);both(E(352,505,25,16),4);
+add('M130 900 C90 820 140 720 190 720 C240 720 290 820 250 900Z');add('M110 880 L140 850 L165 880 L195 850 L220 880 L250 850 L270 880 C270 950 110 950 110 880Z');add(E(180,780,16));add(E(210,820,12));
+[-50,-15,20,55].forEach(d=>add(put(LEAF,870,900,1.2,d)));plant(740,905,26);
+});
+
+pic('turtle','海龜島',({add,line,both,lines,eye,dot,sky})=>{
+sky([[170,130,.9],[840,110,.8]],[]);add(E(700,210,64));
+add('M20 480 Q100 450 180 480 Q260 510 340 480 Q420 450 500 480 Q580 510 660 480 Q740 450 820 480 Q900 510 980 480 L980 990 L20 990Z');
+add('M180 690 C110 690 80 740 70 780 C130 780 190 770 230 740Z');
+add('M640 700 C720 660 740 610 750 570 C760 500 820 470 870 480 C940 490 960 560 930 620 C900 690 800 740 690 770Z',7);
+eye(860,560,34);line('M905 622 Q870 650 825 632',6);add(E(806,610,20,13),4);add(E(915,560,6),3,'#000');
+add('M560 720 C620 800 640 900 590 950 C520 930 460 850 440 750Z');line('M530 770 Q580 840 585 905');[[510,800,14],[548,860,14],[570,780,10]].forEach(a=>add(E(...a),4));
+add('M280 730 C260 800 200 860 150 870 C150 810 180 750 220 710Z');
+add('M170 700 C170 520 300 420 450 420 C610 420 730 520 730 700 C730 740 170 740 170 700Z',7);
+add('M160 690 Q450 760 740 690 C760 720 750 750 720 760 Q450 820 180 760 C150 750 140 720 160 690Z');
+add(poly([400,500],[500,500],[545,580],[500,665],[400,665],[355,580]));line('M400 500 L370 437');line('M500 500 L530 437');line('M545 580 L700 590');line('M355 580 L200 590');line('M400 665 L375 722');line('M500 665 L525 722');
+[260,350,450,550,640].forEach((x,i)=>add(E(x,[752,766,772,766,752][i],20,13),4));
+add('M290 462 C340 370 560 370 610 462 C520 490 380 490 290 462Z');
+add(tube([[400,440],[385,340],[420,230]],20,12));line('M378 390 L412 384',4);line('M376 345 L404 345',4);line('M388 300 L414 306',4);
+[-110,-65,-20,30,75,115].forEach(d=>add(put(LEAF,422,228,1,d)));add(E(408,244,15));add(E(438,246,15));
+add('M485 440 L495 360 L580 360 L590 440Z');add('M470 368 Q535 290 605 368 Q535 392 470 368Z');add('M522 440 L522 405 C522 390 552 390 552 405 L552 440Z');
+const fish=(x,y,s)=>{add(put('M-60 0 C-30 -40 30 -40 55 0 C30 40 -30 40 -60 0Z',x,y,s));add(put('M50 0 L95 -30 L95 30Z',x,y,s));dot(x-32*s,y-6*s,7*s);line(put('M0 -30 Q16 0 0 30',x,y,s))};fish(300,905,1);fish(780,850,1.1);fish(890,930,.7);
+[[120,930,18],[150,960,0.1],[700,920,14],[660,850,0.1],[930,780,16],[900,740,10],[90,620,14]].forEach(a=>a[2]>1&&add(E(...a)));
+});
+
+pic('fox','圍巾小狐狸',({add,line,both,lines,eye,sky,pine})=>{
+add('M20 560 L200 330 L330 470 L520 260 L720 480 L830 370 L980 540 L980 990 L20 990Z');add('M520 260 L450 337 L490 360 L520 335 L555 365 L594 342Z');add('M200 330 L150 394 L185 412 L215 392 L243 376Z');
+pine(130,720,1.25);pine(880,700,1.35);pine(270,670,.8);pine(760,650,.7);
+add('M20 750 C250 690 600 720 980 750 L980 990 L20 990Z');
+add('M600 840 C700 860 760 800 750 700 C745 640 790 590 850 580 C910 660 900 800 830 870 C770 930 670 930 590 900Z',7);add('M850 580 C910 660 905 710 893 750 L860 715 L835 750 L808 705 L764 722 C745 640 790 590 850 580Z');
+add('M500 500 C610 500 660 680 650 800 C645 890 600 915 500 915 C400 915 355 890 350 800 C340 680 390 500 500 500Z',7);
+add('M500 560 C570 560 590 700 560 790 L530 770 L500 815 L470 770 L440 790 C410 700 430 560 500 560Z');
+both(tube([[440,760],[435,880]],36,34));both(E(428,900,52,28));lines('M412 922 L412 902',4);lines('M440 924 L440 904',4);
+both('M330 340 C270 250 270 150 300 90 C380 130 440 200 460 260Z');both('M345 290 C310 230 308 180 318 145 C365 180 400 215 415 250Z',5);
+add('M500 210 C620 210 700 290 720 400 C690 440 660 450 640 455 C610 530 560 570 500 580 C440 570 390 530 360 455 C340 450 310 440 280 400 C300 290 380 210 500 210Z',7);
+add('M280 400 C360 390 420 410 455 470 Q500 440 545 470 C580 410 640 390 720 400 C690 440 660 450 640 455 C610 530 560 570 500 580 C440 570 390 530 360 455 C340 450 310 440 280 400Z');
+eye(410,365,38);eye(590,365,38);add(E(500,488,26,19),4,'#000');add(E(492,480,7,5),2);line('M500 507 L500 522');line('M462 522 Q482 545 500 522 Q518 545 538 522',6);both(E(362,425,24,13),4);
+add('M355 590 C420 560 580 560 645 590 C665 620 660 650 640 662 C560 690 440 690 360 662 C340 650 335 620 355 590Z');[420,500,580].forEach(x=>line(`M${x-10} ${x==500?569:573} L${x+4} ${x==500?682:676}`));
+add('M560 655 L640 650 L665 800 L585 810Z');line('M566 695 L647 688');line('M574 745 L655 738');[595,620,645].forEach(x=>line(`M${x} 805 L${x+4} 830`));
+[[80,120,16],[190,190,12],[600,120,16],[800,150,18],[920,90,14],[700,220,12],[930,300,14],[70,330,12],[180,60,12],[460,110,14],[220,880,14],[120,930,18],[920,930,16]].forEach(a=>add(E(...a)));
+});
+
+pic('balloon','小熊熱氣球',({add,line,both,lines,dot,sky,plant})=>{
+sky([[150,330,.9],[860,300,.85],[130,620,.6],[880,560,.7]],[[90,90,24],[910,100,26]]);
+add('M20 820 C200 740 360 780 500 830 C680 770 850 760 980 810 L980 990 L20 990Z');add('M20 910 C300 860 600 930 980 890 L980 990 L20 990Z');
+line('M350 490 L425 660',6);line('M650 490 L575 660',6);line('M450 520 L462 660',6);line('M550 520 L538 660',6);
+add('M500 40 C690 40 790 170 770 300 C755 400 660 470 620 520 L380 520 C340 470 245 400 230 300 C210 170 310 40 500 40Z',7);
+both('M500 40 C400 50 330 150 340 300 C348 400 390 470 420 520 L380 520 C340 470 245 400 230 300 C210 170 310 40 500 40Z');
+add('M500 40 C560 60 590 170 585 300 C580 400 550 470 540 520 L460 520 C450 470 420 400 415 300 C410 170 440 60 500 40Z');
+add('M228 270 Q500 370 772 270 L768 345 Q500 445 234 345Z');[290,395,500,605,710].forEach((x,i)=>add(star(x,[335,358,365,358,335][i],30)));
+add(box(372,512,256,34,12));
+both(E(432,600,26));both(E(432,602,13),4);add(E(500,650,92,82));dot(468,640,11);dot(532,640,11);add(E(500,675,36,27));add(E(500,662,12,9),3,'#000');line('M484 682 Q500 696 516 682');both(E(440,672,14,9),3);
+add('M390 700 L610 700 L590 850 Q500 870 410 850Z',7);line('M396 750 L604 750');line('M403 800 L597 800');[440,500,560].forEach(x=>line(`M${x} 700 L${x===500?500:x<500?448:552} 858`));add(box(376,684,248,34,14));both(E(440,690,22,18));
+const bird=(x,y)=>{add(put('M-50 0 C-30 -40 20 -40 40 -10 L62 -2 L40 8 C20 40 -20 35 -40 15 L-80 20Z',x,y,1));add(put('M-20 -5 C-40 -50 -10 -65 10 -55 C20 -30 15 -10 5 0Z',x,y,1));dot(x+25,y-10,5)};bird(190,480);bird(790,440);
+add(box(130,800,76,70,3));add(poly([115,805],[168,750],[221,805]));add(box(155,832,26,38,3));
+[[800,810],[870,830]].forEach(a=>{add(box(a[0]-9,a[1]+20,18,50,3));add(E(a[0],a[1]-5,42,48))});plant(300,900,22);plant(700,910,22);
+});
+
+pic('snowman','雪人與禮物',({add,line,both,lines,dot,pine})=>{
+pine(130,620,1.5);pine(870,600,1.6);pine(290,600,.8);pine(730,590,.75);
+add('M20 690 C250 620 700 620 980 700 L980 990 L20 990Z');
+line('M350 590 L180 480',14);line('M240 518 L225 455',11);line('M215 503 L160 520',11);line('M650 590 L820 460',14);line('M765 502 L775 435',11);line('M785 487 L850 490',11);
+add(E(500,760,230,195),7);add(E(500,520,165,140),7);add(E(500,310,135,125),7);
+add('M350 205 C420 240 580 240 650 205 C670 215 665 240 640 250 C580 275 420 275 360 250 C335 240 330 215 350 205Z');add('M395 215 L405 70 Q500 45 595 70 L605 215 Q500 245 395 215Z');add('M398 165 Q500 195 602 165 L605 215 Q500 245 395 215Z');
+[-60,0,60].forEach(d=>add(put(LEAF,560,190,.45,d)));add(E(560,192,11),4);
+dot(450,305,14);dot(550,305,14);add('M490 335 C525 330 560 343 590 360 C560 372 515 374 492 362 C480 355 480 340 490 335Z');line('M548 338 L545 355',4);line('M440 368 Q480 405 530 392',6);both(E(402,362,20,13),4);
+add('M370 415 C440 450 560 450 630 415 C655 440 650 470 630 485 C560 515 440 515 370 485 C350 470 345 440 370 415Z');line('M430 438 L420 502');line('M500 442 L500 507');line('M570 438 L580 502');
+add('M390 490 L455 502 L440 640 L365 625Z');line('M382 540 L450 550');line('M374 585 L445 596');
+[555,615].forEach(y=>add(E(510,y,16)));[700,780].forEach(y=>add(E(505,y,19)));
+const gift=(x,y,w,h)=>{add(box(x,y,w,h,5));add(box(x+w/2-14,y,28,h,1));add(box(x-10,y-28,w+20,34,5));add(box(x+w/2-14,y-28,28,34,1));add(put(LEAF,x+w/2,y-28,.6,-60));add(put(LEAF,x+w/2,y-28,.6,60));add(E(x+w/2,y-32,12))};gift(90,840,150,110);gift(740,810,170,140);gift(640,890,90,65);
+[[80,90,16],[200,150,12],[300,80,16],[700,90,16],[800,170,12],[920,100,18],[310,260,12],[700,300,14],[60,260,12],[940,290,12],[250,390,14],[770,350,10]].forEach(a=>add(E(...a)));
+});
+
+pic('butterfly','花園蝴蝶',({add,line,both,lines,dot,grin,sky,plant})=>{
+add('M20 830 C200 780 350 850 500 830 C700 790 850 800 980 840 L980 990 L20 990Z');add(E(500,90,0.1),1,null);
+both('M470 400 C400 200 250 90 130 110 C40 130 40 280 100 380 C150 460 300 500 470 470Z',7);
+both('M440 395 C380 260 270 170 170 175 C100 185 105 290 150 355 C200 420 320 440 440 395Z');
+both('M400 355 C350 270 280 225 215 232 C180 245 185 305 220 335 C270 375 340 380 400 355Z',5);both(E(275,295,30));
+both(E(95,215,15));both(E(85,275,13));both(E(130,150,14));both(E(115,345,12));
+both('M470 480 C330 480 200 530 180 640 C170 740 250 800 330 770 C420 730 470 620 480 530Z',7);
+both('M440 530 C340 530 250 570 240 640 C235 710 290 740 340 715 C400 680 430 610 440 530Z');both(put(HEART,325,640,.9,25));both(E(215,690,13));both(E(250,745,13));both(E(312,765,10));
+both(tube([[478,270],[440,180],[390,150]],6));both(E(385,145,17));
+add(tube([[500,420],[500,560],[500,720]],44,22),7);['M457 480 Q500 500 543 480','M460 540 Q500 560 540 540','M464 600 Q500 618 536 600','M470 660 Q500 676 530 660'].forEach(p=>line(p));
+add(E(500,340,82,78),7);dot(470,335,13);dot(530,335,13);both(E(445,368,14,9),3);grin(500,362,24);
+plant(110,800,42);plant(260,870,32);plant(890,800,42);plant(740,870,32);plant(500,870,38);plant(390,920,22);plant(615,920,22);
+add(E(500,90,36));add(put(LEAF,500,90,0.01),1);
+});
+
+pic('ghost','南瓜裡的幽靈',({add,line,both,lines,dot,sky})=>{
+add(E(780,200,120));add(E(750,160,22));add(E(820,230,28));sky([[200,150,.9]],[[80,280,22],[420,80,22],[600,110,18],[930,400,22],[90,480,18]]);
+add('M20 760 C250 700 700 700 980 770 L980 990 L20 990Z');
+add(tube([[70,800],[90,640],[60,520]],22,12));add(tube([[85,660],[150,590],[150,530]],12,6));
+const bat=(x,y,s)=>{add(put('M0 10 C-20 -20 -60 -40 -100 -20 C-85 -8 -82 8 -88 22 C-70 14 -56 20 -50 34 C-36 24 -18 26 0 40 C18 26 36 24 50 34 C56 20 70 14 88 22 C82 8 85 -8 100 -20 C60 -40 20 -20 0 10Z',x,y,s));add(put('M-22 0 L-20 -30 L-6 -16 L6 -16 L20 -30 L22 0 C22 34 -22 34 -22 0Z',x,y,s));dot(x-8*s,y,4*s);dot(x+8*s,y,4*s)};bat(240,360,1);bat(860,520,.9);
+add('M500 200 C640 200 690 310 690 440 L700 700 L300 700 L310 440 C310 310 360 200 500 200Z',7);
+add('M325 480 C260 470 220 500 210 550 C205 590 245 600 265 575 C285 560 310 570 330 580Z');add('M675 480 C740 470 780 440 800 400 C825 370 860 400 845 435 C820 500 760 570 670 580Z');
+add(E(435,370,30,42),4,'#000');add(E(565,370,30,42),4,'#000');add(E(426,352,11),2);add(E(556,352,11),2);both(E(378,435,30,18),4);add('M450 440 Q500 460 550 440 C548 520 452 520 450 440Z');add('M472 488 Q500 465 528 488 Q500 510 472 488Z',4);
+add('M390 235 C410 190 440 170 455 110 C490 60 560 70 590 110 C560 105 545 120 545 140 C560 180 590 200 612 235 C560 275 440 275 390 235Z');add('M402 218 Q500 262 600 218 L612 235 C560 275 440 275 390 235Z');add(star(500,170,24));
+both('M390 650 C250 600 160 690 170 790 C180 900 290 950 400 925Z',7);both('M440 640 C330 620 270 700 275 790 C280 890 360 950 450 930Z',7);
+add('M500 640 C400 630 380 710 380 790 C380 880 420 940 500 940 C580 940 620 880 620 790 C620 710 600 630 500 640Z',7);
+add('M285 655 L340 615 L385 650 L440 610 L500 645 L560 610 L615 650 L660 615 L715 655 C640 700 360 700 285 655Z');
+both(poly([330,780],[385,725],[415,790]));add(poly([482,815],[500,785],[518,815]));add('M330 830 L385 850 L400 830 L430 860 L480 862 L490 845 L515 845 L525 862 L570 860 L600 830 L615 850 L670 830 C640 910 560 920 500 920 C440 920 360 910 330 830Z');
+const candy=(x,y,d)=>{add(put('M-30 0 L-64 -24 L-60 24Z',x,y,1,d));add(put('M30 0 L64 -24 L60 24Z',x,y,1,d));add(E(x,y,33));line(put('M-10 -31 Q10 0 -10 31',x,y,1,d))};candy(110,900,-15);candy(880,890,20);candy(900,800,-10);
+});
+
+pic('penguin','吃冰淇淋的企鵝',({add,line,both,lines,eye,sky})=>{
+add('M20 20 L980 20 L980 180 C800 260 700 120 500 200 C300 280 200 130 20 220Z');add('M20 20 L980 20 L980 90 C800 170 700 40 500 110 C300 180 200 50 20 120Z');
+sky([],[[120,300,24],[300,330,16],[880,290,26],[760,350,14],[930,430,14],[70,430,14]]);
+add('M20 600 L110 470 L190 520 L270 410 L370 600Z');add('M640 600 L720 450 L790 500 L870 400 L980 560 L980 620Z');line('M110 470 L130 560 L190 520');line('M270 410 L260 520 L310 590');line('M720 450 L740 540 L790 500');line('M870 400 L860 510 L910 590');
+add('M20 590 Q180 560 340 590 Q500 620 660 590 Q820 560 980 590 L980 990 L20 990Z');
+add('M130 830 L220 770 L800 770 L890 830 L820 900 L190 905Z',7);add('M130 830 L190 905 L820 900 L890 830 L880 880 L815 945 L195 950 L140 890Z');
+both('M345 800 C310 800 290 830 300 855 L470 855 C480 820 450 795 420 795Z');lines('M345 855 L350 830',4);lines('M395 855 L395 828',4);
+add('M350 500 C290 540 250 620 260 700 C310 690 350 650 365 600Z');
+add('M500 250 C640 250 700 360 700 500 C710 700 660 830 500 830 C340 830 290 700 300 500 C300 360 360 250 500 250Z',7);
+add('M500 350 C530 300 620 310 630 400 C640 450 620 480 600 500 C650 560 650 790 500 795 C350 790 350 560 400 500 C380 480 360 450 370 400 C380 310 470 300 500 350Z');
+eye(440,400,36);eye(560,400,36);add('M455 450 Q500 425 545 450 Q525 490 500 495 Q475 490 455 450Z');line('M455 450 Q500 466 545 450');both(E(395,465,22,14),4);
+add('M300 395 C290 180 710 180 700 395 L668 395 C670 225 330 225 332 395Z');both(E(312,400,46,58));both(E(312,400,26,36),5);
+add(put(HEART,455,620,.0));
+add('M752 560 L868 560 L810 760Z');line('M766 610 L852 625',4);line('M770 562 L836 672',4);line('M850 562 L786 676',4);
+add(E(810,520,74,60));add(E(810,430,62,56));add(E(810,352,48,46));add(E(820,298,18));add(box(742,550,136,24,12));
+add('M655 500 C710 590 760 620 800 620 C850 620 850 690 800 695 C730 700 670 680 640 640Z');
+[[90,720],[920,720],[500,960]].forEach(a=>line(`M${a[0]-60} ${a[1]} Q${a[0]-30} ${a[1]-22} ${a[0]} ${a[1]} Q${a[0]+30} ${a[1]+22} ${a[0]+60} ${a[1]}`));
+add('M100 660 C130 620 190 620 210 660 C190 690 130 695 100 660Z');add('M205 660 L245 635 L245 688Z');add(E(128,652,5),3,'#000');
+});
+
+pic('snail','甜點屋蝸牛',({add,line,both,lines,eye,dot,sky,shroom,plant})=>{
+add(E(130,150,72));sky([[420,130,.8],[800,110,.7]],[]);
+add('M20 640 C250 560 700 570 980 640 L980 990 L20 990Z');add('M20 850 C300 810 700 820 980 860 L980 990 L20 990Z');
+add('M130 860 C160 800 250 790 330 790 L560 790 C650 790 660 700 660 610 C660 520 720 470 790 480 C880 490 900 580 880 660 C860 790 780 880 640 880 L160 880 C130 880 125 870 130 860Z',7);
+line('M200 845 Q420 830 640 840 Q780 820 820 690');
+add(tube([[750,500],[730,420],[700,360]],14,10));add(tube([[820,495],[835,415],[870,355]],14,10));eye(695,335,36);eye(878,330,36);
+add(E(725,610,24,15),4);add(E(850,612,20,14),4);line('M755 620 Q795 665 835 620',6);
+add(E(420,570,255),7);add(E(435,590,190));add(E(445,605,128));add(E(452,615,68));
+for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);line(`M${f1(420+254*c)} ${f1(570+254*s)} L${f1(435+190*c)} ${f1(590+190*s)}`)}
+for(let i=0;i<8;i++){const a=i*Math.PI/4+.3;add(E(f1(440+159*Math.cos(a)),f1(598+159*Math.sin(a)),15),4)}
+add(star(452,615,44,.55));
+add('M205 430 C180 360 260 300 330 310 C380 260 480 260 520 310 C590 300 650 370 625 430 C610 470 580 450 570 420 C555 480 510 470 500 420 C480 460 440 455 430 410 C410 470 360 465 350 415 C335 470 290 480 275 430 C255 480 215 470 205 430Z',7);
+const berry=(x,y,s)=>{add(put('M0 55 C-45 30 -50 -20 -30 -34 C-12 -44 12 -44 30 -34 C50 -20 45 30 0 55Z',x,y,s));add(put('M0 -22 L-36 -30 L-14 -44 L0 -62 L14 -44 L36 -30Z',x,y,s));[[-16,-5],[16,-5],[0,18]].forEach(a=>add(E(x+a[0]*s,y+a[1]*s,4*s,6*s),3))};berry(340,275,.95);berry(500,272,.95);berry(420,250,1.15);
+shroom(90,800,.95);shroom(920,800,.9);plant(230,930,22);plant(480,925,24);plant(740,930,24);
+});
+
+pic('panda','竹林熊貓',({add,line,both,lines,eye,dot,sky,plant})=>{
+add(E(500,300,270));
+const stalk=(x,w)=>{for(let y=20;y<860;y+=168){add(box(x-w,y,w*2,160,8));add(box(x-w-6,y+156,w*2+12,16,7),5)}};stalk(90,30);stalk(200,24);stalk(810,24);stalk(920,30);
+[[120,190,60],[120,190,105],[225,360,70],[225,360,115],[60,530,-70],[785,190,-60],[785,190,-105],[890,360,-75],[890,360,-120],[950,530,60],[175,520,-60],[835,530,70]].forEach(a=>add(put(LEAF,a[0],a[1],.95,a[2])));
+add('M20 840 C300 780 700 780 980 840 L980 990 L20 990Z');
+add('M500 510 C640 510 700 630 695 750 C690 880 610 910 500 910 C390 910 310 880 305 750 C300 630 360 510 500 510Z',7);add(E(500,760,130,125));
+both(tube([[390,850],[320,870]],62,58));both(E(300,860,64,70));both(E(300,876,30,26),4);[[264,832],[298,820],[334,830]].forEach(a=>both(E(...a,11),4));
+both(E(340,225,68));both(E(345,232,38),5);
+add('M500 200 C650 200 730 290 730 390 C730 510 630 570 500 570 C370 570 270 510 270 390 C270 290 350 200 500 200Z',7);
+both(put(E(0,0,60,76),400,390,1,28));eye(408,388,34);eye(592,388,34);
+add(E(500,478,74,52));add('M474 452 Q500 440 526 452 Q520 476 500 480 Q480 476 474 452Z',4,'#000');line('M500 480 L500 492');line('M466 494 Q484 514 500 492 Q516 514 534 494',6);both(E(330,475,28,17),4);
+add('M470 204 C465 170 485 160 500 130 C515 160 535 170 530 204Z');
+add(put(box(-20,-210,40,130,6),560,720,1,40));add(put(box(-20,-80,40,130,6),560,720,1,40));add(put(box(-20,50,40,130,6),560,720,1,40));add(put(LEAF,690,560,.8,80));add(put(LEAF,680,565,.8,10));add(put(LEAF,655,600,.7,120));
+add(tube([[350,620],[400,720],[490,770]],46,40));add('M610 618 C640 580 700 600 706 660 C712 730 660 762 590 748 C545 738 540 680 585 672 C612 668 606 640 610 618Z');
+plant(140,900,28);plant(860,900,28);add(star(500,70,0.1),1);
+});
+
+// 去掉畫不出來的零尺寸形狀
+list.forEach(p=>{if(p.id!=='dragon')p.shapes=p.shapes.filter(s=>{const n=s[0].match(/-?[\d.]+/g).map(Number),x=n.filter((_,i)=>i%2==0),y=n.filter((_,i)=>i%2);return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y))>3})});
+return list})();
 </script>
-</body>
-</html>
+<script>{
+const $=i=>document.getElementById(i),N=1400,S=N/1000,CH=60,PICS=window.PICTURES;
+const mk=(w=N,h=N)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const key=id=>`coloring-${id}-1`; // 存檔代號，請勿更改
+/* ---------- 把線稿畫到畫布，並找出每個封閉的格子 ---------- */
+const art=mk(),a=art.getContext('2d',{willReadFrequently:true}),lab=new Int16Array(N*N),st=new Int32Array(N*N);let regs=[null];
+const prepare=shapes=>{
+a.setTransform(1,0,0,1,0,0);a.fillStyle='#fff';a.fillRect(0,0,N,N);a.scale(S,S);a.lineJoin=a.lineCap='round';a.strokeStyle='#000';
+a.save();a.beginPath();a.rect(20,20,960,960);a.clip();
+for(const[p,w,f]of shapes){const q=new Path2D(p);if(f){a.fillStyle=f;a.fill(q)}a.lineWidth=w;a.stroke(q)}
+a.restore();a.lineWidth=8;a.strokeRect(20,20,960,960);
+const img=a.getImageData(0,0,N,N),px=img.data;regs=[null];lab.fill(0);
+for(let i=0;i<N*N;i++)if(!lab[i]&&px[i*4]>150){
+  const id=regs.length;let h=0,t=0;st[t++]=i;lab[i]=id;
+  while(h<t){const p=st[h++],x=p%N;for(const q of[x?p-1:-1,x<N-1?p+1:-1,p-N,p+N])if(q>=0&&q<N*N&&!lab[q]&&px[q*4]>150){lab[q]=id;st[t++]=q}}
+  if(t<90)for(let k=0;k<t;k++)lab[st[k]]=-1;else regs.push({x0:N,y0:N,x1:0,y1:0});
+}
+{let h=0,t=0;for(let i=0;i<N*N;i++){if(lab[i]<0)lab[i]=0;if(lab[i])st[t++]=i}
+while(h<t){const p=st[h++],x=p%N;for(const q of[x?p-1:-1,x<N-1?p+1:-1,p-N,p+N])if(q>=0&&q<N*N&&!lab[q]){lab[q]=lab[p];st[t++]=q}}}
+for(let i=0;i<N*N;i++){const r=regs[lab[i]],x=i%N,y=i/N|0;if(x<r.x0)r.x0=x;if(x>r.x1)r.x1=x;if(y<r.y0)r.y0=y;if(y>r.y1)r.y1=y;
+  const d=255-px[i*4];px[i*4]=59;px[i*4+1]=35;px[i*4+2]=20;px[i*4+3]=d}
+a.putImageData(img,0,0);
+};
+const mask=id=>{const r=regs[id];if(!r.c){const w=r.x1-r.x0+1,h=r.y1-r.y0+1;r.c=mk(w,h);const g=r.c.getContext('2d'),m=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(lab[(y+r.y0)*N+x+r.x0]===id)m.data[(y*w+x)*4+3]=255;g.putImageData(m,0,0)}return r};
+const grain=mk();{const g=grain.getContext('2d'),m=g.createImageData(N,N);let s=7;for(let i=0;i<N*N;i++){s=(s*1103515245+12345)&0x7fffffff;m.data[i*4+3]=(s>>16)%100<22?70:190+(s>>18)%60}g.putImageData(m,0,0)}
+/* ---------- 上色 ---------- */
+const paint=mk(),P=paint.getContext('2d'),tmp=mk(),L=tmp.getContext('2d'),V=$('view').getContext('2d');
+let ops=[],redo=[],snaps=[],live=null,tool='pencil',color='#e8452c',ready=false,box=null;
+// op = [工具, 顏色, 粗細, 是否限制在格內, [x,y,x,y…]]（座標 0–1000）
+const layer=([t,c,w,k,p])=>{
+  const X=Math.min(N-1,Math.max(0,Math.round(p[0]*S))),Y=Math.min(N-1,Math.max(0,Math.round(p[1]*S)));
+  const r=k||t==='fill'?mask(lab[Y*N+X]):null;box=r?[r.x0,r.y0,r.x1-r.x0+1,r.y1-r.y0+1]:[0,0,N,N];
+  L.globalCompositeOperation='source-over';L.clearRect(0,0,N,N);L.fillStyle=L.strokeStyle=c;
+  if(t==='fill')L.fillRect(...box);else{
+    L.save();L.scale(S,S);L.lineWidth=w;L.lineCap=L.lineJoin='round';L.beginPath();L.moveTo(p[0],p[1]);
+    if(p.length<3)L.lineTo(p[0]+.1,p[1]);
+    for(let i=2;i<p.length;i+=2){const nx=p[i+2]??p[i],ny=p[i+3]??p[i+1];L.quadraticCurveTo(p[i],p[i+1],(p[i]+nx)/2,(p[i+1]+ny)/2)}
+    L.stroke();L.restore()}
+  L.globalCompositeOperation='destination-in';
+  if(t==='pencil')L.drawImage(grain,0,0);
+  if(r)L.drawImage(r.c,r.x0,r.y0);
+};
+const stamp=(g,t)=>{g.globalCompositeOperation=t==='eraser'?'destination-out':'source-over';g.drawImage(tmp,...box,...box);g.globalCompositeOperation='source-over'};
+const apply=o=>{layer(o);stamp(P,o[0])};
+const scratch=mk(),Q=scratch.getContext('2d');
+const show=()=>{let src=paint;if(live){layer(live);Q.clearRect(0,0,N,N);Q.drawImage(paint,0,0);stamp(Q,live[0]);src=scratch}
+  V.fillStyle='#fff';V.fillRect(0,0,N,N);V.drawImage(src,0,0);V.drawImage(art,0,0)};
+const rebuild=()=>{P.clearRect(0,0,N,N);snaps=[];ops.forEach(apply);show();btns()};
+const btns=()=>{$('undo').disabled=!ops.length;$('redo').disabled=!redo.length;$('reset').disabled=!ops.length};
+const snap=()=>{const c=snaps.length>9?snaps.shift():mk();const g=c.getContext('2d');g.clearRect(0,0,N,N);g.drawImage(paint,0,0);snaps.push(c)};
+const commit=(o,keep)=>{snap();apply(o);ops.push(o);if(!keep)redo=[];show();btns();save()};
+const undo=()=>{if(!ready||!ops.length||live)return;redo.push(ops.pop());const s=snaps.pop();if(s){P.clearRect(0,0,N,N);P.drawImage(s,0,0);show();btns()}else rebuild();save()};
+const again=()=>{if(ready&&redo.length&&!live)commit(redo.pop(),true)};
+/* ---------- 儲存：每張圖一份。先存這個瀏覽器，再同步到帳號 ---------- */
+const say=t=>$('status').textContent=t;
+const recs={};           // id → {t, ops, thumb}
+let cur=null,remote=null,base={t:0,n:0},timer=0,busy=false,localOK=true,visit=0;
+const synced={},sent={},dirty=new Set();
+const idb=new Promise(r=>{try{const q=indexedDB.open('coloring-book',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch{r(null)}});
+const readAll=async()=>{const d=await idb;
+  if(d)await new Promise(r=>{const s=d.transaction('p').objectStore('p').openCursor();s.onsuccess=()=>{const c=s.result;if(c){recs[c.key]=c.value;c.continue()}else r()};s.onerror=r});
+  for(const{id}of PICS)try{const o=JSON.parse(localStorage.getItem(key(id)));if(o?.ops&&!(recs[id]?.t>=o.t))recs[id]=o}catch{}};
+const writeLocal=async(id,rec)=>{const d=await idb;
+  const ok=d&&await new Promise(r=>{try{const t=d.transaction('p','readwrite');t.objectStore('p').put(rec,id);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}});
+  if(ok)return true;try{localStorage.setItem(key(id),JSON.stringify(rec));return true}catch{return false}};
+const small=mk(360,360),sm=small.getContext('2d');
+const thumb=()=>{sm.imageSmoothingQuality='high';sm.drawImage($('view'),0,0,360,360);return small.toDataURL('image/jpeg',.82)};
+const save=()=>{const id=cur.id,rec=recs[id]={t:Date.now(),ops:[...ops],thumb:ops.length?thumb():''};dirty.add(id);
+  say(remote?'儲存中…':'進度已存在這台裝置');
+  writeLocal(id,rec).then(ok=>{localOK=ok;if(!ok&&!remote)say('這個瀏覽器無法儲存進度')});later(1200)};
+const later=ms=>{if(remote){clearTimeout(timer);timer=setTimeout(push,ms)}};
+const push=async()=>{if(busy)return later(600);busy=true;let bad=false;
+  for(const id of[...dirty]){if(!synced[id])continue;const rec=recs[id],s=sent[id]??={},parts=[];
+    for(let i=0;i<rec.ops.length;i+=CH)parts.push(JSON.stringify(rec.ops.slice(i,i+CH)));
+    try{for(let i=0;i<parts.length;i++)if(s[i]!==parts[i]){await remote(id,i).set({s:parts[i]});s[i]=parts[i]}
+      await remote(id,'meta').set({t:rec.t,n:parts.length,thumb:rec.thumb||''});
+      if(recs[id]===rec){dirty.delete(id);if(cur?.id===id)say('進度已儲存，隨時可以離開')}
+    }catch{bad=true;if(cur?.id===id)say(localOK?'已存在這台裝置，稍後再同步':'儲存失敗，會再試一次')}}
+  busy=false;if(bad)later(8000)};
+// 拿帳號上的進度來比對；若別的裝置比較新就接回，並保留剛剛畫的幾筆
+const sync=async id=>{if(!remote||synced[id])return;const me=visit;try{
+  const m=await remote(id,'meta').get();if(!m.exists&&m.metadata?.fromCache)return;
+  if(m.exists&&m.data().t>base.t){const{t,n}=m.data();
+    const got=(await Promise.all([...Array(n)].map((_,i)=>remote(id,i).get()))).map(d=>{if(!d.exists)throw 0;return d.data().s});
+    while(live&&me===visit)await new Promise(r=>setTimeout(r,200));
+    if(me!==visit||cur?.id!==id)return;
+    const extra=ops.slice(base.n);ops=got.flatMap(s=>JSON.parse(s)).concat(extra);redo=[];sent[id]={...got};synced[id]=true;rebuild();
+    if(extra.length)save();else{recs[id]={t,ops:[...ops],thumb:m.data().thumb||thumb()};dirty.delete(id);writeLocal(id,recs[id]);say('已接回上次的進度')}
+  }else{synced[id]=true;if(recs[id]&&(!m.exists||m.data().t<recs[id].t)){dirty.add(id);later(100)}}
+}catch{}};
+const connect=async()=>{try{
+  const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  remote=(id,k)=>db.doc(`data/users/${uid}/${key(id)}-${k}`);
+  if(cur)sync(cur.id);
+  await Promise.all(PICS.map(async({id})=>{try{const m=await remote(id,'meta').get();if(m.exists&&m.data().t>(recs[id]?.t||0))far[id]=m.data()}catch{}}));
+  if(!cur)home();
+}catch{}};
+/* ---------- 首頁 ---------- */
+const far={}; // 只在帳號上、這台裝置還沒有的進度縮圖
+const home=()=>{$('grid').replaceChildren(...PICS.map(p=>{
+  const el=document.createElement('a'),sp=document.createElement('span'),r=far[p.id]&&!(recs[p.id]?.t>=far[p.id].t)?far[p.id]:recs[p.id];
+  el.href='#'+p.id;const begun=r&&(r.n||r.ops?.length);
+  if(begun&&typeof r.thumb==='string'&&r.thumb.startsWith('data:image/')){const i=new Image;i.src=r.thumb;i.alt='';sp.append(i)}
+  else sp.innerHTML=`<svg viewBox="0 0 1000 1000" fill="none" stroke="#3b2314" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><clipPath id="c-${p.id}"><path d="M20 20H980V980H20Z"/></clipPath><g clip-path="url(#c-${p.id})">${p.shapes.map(([d,w,f])=>`<path d="${d}" stroke-width="${w}"${f?` fill="${f==='#000'?'#3b2314':f}"`:''}/>`).join('')}</g><path d="M20 20H980V980H20Z" stroke-width="8"/></svg>`;
+  if(begun){const b=document.createElement('b');b.textContent='接著畫';sp.append(b)}
+  el.append(sp,p.name);return el}))};
+let scrollY0=0;
+const route=()=>{const p=PICS.find(p=>'#'+p.id===location.hash);
+  if(p&&p===cur)return;if(live){live=null}
+  visit++;if(!cur)scrollY0=scrollY;ready=false;cur=p||null;
+  $('home').hidden=!!p;$('studio').hidden=!p;
+  if(!p){home();scrollTo(0,scrollY0);later(0);return}
+  scrollTo(0,0);$('name').textContent=p.name;$('view').setAttribute('aria-label','著色畫布：'+p.name);say('準備畫紙中…');
+  z=1;$('view').style.width='100%';$('zoom').textContent='放大 1×';
+  const me=visit;V.fillStyle='#fff';V.fillRect(0,0,N,N);
+  setTimeout(()=>{if(me!==visit)return;prepare(p.shapes);const r=recs[p.id];ops=r?[...r.ops]:[];redo=[];base={t:r?.t||0,n:ops.length};synced[p.id]=false;
+    rebuild();ready=true;
+    if(r&&ops.length&&!r.thumb){r.thumb=thumb();writeLocal(p.id,r)}
+    say(ops.length?'已接回上次的進度':'選一支筆，開始塗吧');sync(p.id)},30)};
+/* ---------- 操作 ---------- */
+const PENS=['#e8452c','#ff7a3d','#ffb01f','#ffe14d','#b5d93b','#4caf50','#1f7a4d','#0d6e6e','#4fc1c6','#9fdcf5','#3f8fe0','#2b4a9b','#7b5cc4','#c39be8','#f49ac1','#e0457b','#ffd9c2','#e9b384','#b5713c','#6b3f22','#ffffff','#c9c4bd','#857d75','#2e2a28'];
+const NAMES=['紅','橘','橙黃','黃','嫩綠','綠','深綠','藍綠','湖水藍','天藍','藍','深藍','紫','淡紫','粉紅','桃紅','膚色','杏色','淺棕','咖啡','白','淺灰','灰','黑'];
+const TOOLS=[['pencil','色鉛筆'],['marker','彩色筆'],['fill','填滿'],['eraser','橡皮擦'],['pan','移動']];
+$('tools').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}">${n}</button>`).join('');
+$('pens').innerHTML=PENS.map((c,i)=>`<button data-c="${c}" style="--c:${c}" aria-label="${NAMES[i]}" title="${NAMES[i]}"></button>`).join('');
+const ui=()=>{document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
+  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===color));
+  $('view').classList.toggle('pan',tool==='pan');const d=$('dot').firstElementChild.style,z=Math.max(5,$('size').value*.58);d.width=d.height=z+'px';d.background=color;d.boxShadow='0 0 0 1px #0003'};
+const pick=c=>{color=c;if(tool==='eraser'||tool==='pan')tool='pencil';ui()};
+$('tools').onclick=e=>{const t=e.target.dataset.t;if(t){tool=t;ui()}};
+$('pens').onclick=e=>{const c=e.target.dataset.c;if(c)pick(c)};
+$('mix').oninput=e=>pick(e.target.value);$('size').oninput=ui;
+$('undo').onclick=undo;$('redo').onclick=again;
+let z=1;$('zoom').onclick=()=>{const s=$('sheet'),cx=(s.scrollLeft+s.clientWidth/2)/z,cy=(s.scrollTop+s.clientHeight/2)/z;z=z%3+1;$('view').style.width=z*100+'%';s.scrollLeft=cx*z-s.clientWidth/2;s.scrollTop=cy*z-s.clientHeight/2;$('zoom').textContent=`放大 ${z}×`};
+$('reset').onclick=()=>$('ask').showModal();$('no').onclick=()=>$('ask').close();
+$('yes').onclick=()=>{$('ask').close();ops=[];redo=[];rebuild();save()};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?again():undo()}});
+const v=$('view'),at=e=>{const r=v.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*1000)]};
+let pid=null,raf=0;const inside=([x,y])=>x>20&&x<980&&y>20&&y<980;
+v.onpointerdown=e=>{if(!ready||tool==='pan'||live||e.button)return;const p=at(e);if(!inside(p))return;e.preventDefault();
+  if(tool==='fill')return commit(['fill',color,0,1,p]);
+  pid=e.pointerId;try{v.setPointerCapture(pid)}catch{}live=[tool,color,+$('size').value,$('clip').checked?1:0,p];show()};
+v.onpointermove=e=>{if(!live||e.pointerId!==pid)return;const q=live[4];
+  for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[x,y]=at(c);if(Math.hypot(x-q.at(-2),y-q.at(-1))>=4)q.push(x,y)}
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(live)show()})};
+v.onpointerup=v.onpointercancel=e=>{if(live&&e.pointerId===pid){const o=live;live=null;commit(o)}};
+$('back').onclick=()=>{location.hash='';route()};
+addEventListener('hashchange',route);
+ui();(async()=>{await readAll();route();connect()})();
+}</script>
+</body></html>
