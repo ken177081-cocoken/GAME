@@ -989,12 +989,12 @@ const FOES={
 };
 /* 地圖用格子座標：7 欄 × 12 列。path 最後一點是蛋糕屋 */
 const MAPS=[
-  {path:[[0,0],[6,0],[6,3],[0,3],[0,6],[6,6]],deco:[[3,1],[0,1],[6,4],[2,5],[0,11],[6,11],[3,9],[6,8]]},
-  {path:[[3,0],[3,2],[0,2],[0,5],[6,5],[6,8],[1,8]],deco:[[0,0],[6,0],[5,1],[1,1],[3,4],[0,7],[2,7],[6,11],[0,11],[4,10]]},
-  {path:[[0,0],[0,2],[5,2],[5,5],[1,5],[1,8],[6,8]],deco:[[3,0],[6,0],[6,4],[0,4],[2,3],[6,6],[0,9],[6,11],[3,10],[0,11]]},
-  {path:[[6,0],[6,2],[1,2],[1,4],[5,4],[5,7],[0,7]],deco:[[0,0],[3,0],[3,3],[6,6],[2,5],[6,9],[0,11],[6,11],[3,10]]},
-  {path:[[0,0],[0,3],[3,3],[3,1],[6,1],[6,6],[2,6],[2,8],[6,8]],deco:[[2,1],[5,0],[5,3],[1,5],[4,7],[0,9],[6,10],[3,11]]},
-  {path:[[3,0],[3,3],[6,3],[6,6],[2,6]],deco:[[0,0],[6,0],[1,3],[4,5],[0,7],[6,9],[3,11],[0,11]]},
+  {path:[[0,0],[6,0],[6,3],[0,3],[0,6],[6,6]]},
+  {path:[[3,0],[3,2],[0,2],[0,5],[6,5],[6,8],[1,8]]},
+  {path:[[0,0],[0,2],[5,2],[5,5],[1,5],[1,8],[6,8]]},
+  {path:[[6,0],[6,2],[1,2],[1,4],[5,4],[5,7],[0,7]]},
+  {path:[[0,0],[0,3],[3,3],[3,1],[6,1],[6,6],[2,6],[2,8],[6,8]]},
+  {path:[[3,0],[3,3],[6,3],[6,6],[2,6]]},
 ];
 /* hp 第 1 波小怪血量、grow 每波變硬的倍率。用自動玩家校準過，一關比一關難 */
 const STAGES=[
@@ -1012,7 +1012,6 @@ const STAGES=[
 /* 無盡模式：100 波，每 10 波一隻霉菌王。每過 10 波，等級上限 +1、罐子和夥伴的最低等級也 +1（5 級 → 14 級）
    前 10 波照 ramp 變硬，之後跟著角色等級同步成長，再乘 k 一點一點變難 */
 const ENDLESS={name:'無盡模式',diff:'無盡',map:2,waves:100,endless:true,hp:9,ramp:1.32,k:1.04,k2:1.045,bossX:14,crowd:12,heal:10,
-  maps:[2,0,4,3,5],  // 每 20 波換一張
   // crowd：夥伴超過這個數，新罐子每多一隻就硬 9%（避免靠堆數量躺著過）
   hole2:30,          // 這一波之後，路中間多一個出怪口
   fast:.009};        // 第 8 波起，每波怪變快多少
@@ -1076,24 +1075,43 @@ const range0=u=>TYPES[u.type].range?TYPES[u.type].range+(Math.min(u.lv,5)-1)*10+
 const total=u=>(S?.mod.dmg||1)*TYPES[u.type].dmg*CFG.lvPower**(u.lv-1),power=u=>TYPES[u.type].kind==='orbit'?total(u)/weapons(u.lv):total(u);
 const fmt=n=>n>=1e8?(n/1e8).toFixed(1)+'億':n>=1e4?(n/1e4).toFixed(n>=1e6?0:1)+'萬':Math.ceil(n-.001);
 const held=u=>drag?.u===u&&drag.moved>12; // 真的拖起來才算；只按住不動時照常攻擊
+/* 無盡模式的隨機地圖：從最上排出發，隨機轉彎，路和路之間至少隔一格。不合格就重抽 */
+function randomMap(){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  for(let t=0;t<3000;t++){
+    let x=R(0,6),y=0,prev='',ok=true;const path=[[x,y]],cells=[x+','+y],on=new Set(cells);
+    for(let k=0;k<12&&ok;k++){
+      const dirs=[[0,1],[0,1],[1,0],[-1,0],[0,-1]].filter(([a,b])=>prev!==(a?'x':'y')&&!(k<2&&b<0)).sort(()=>Math.random()-.5);let done=false;
+      for(const[a,b]of dirs){
+        const n=a?R(2,6):R(2,4),add=[];let cx=x,cy=y,good=true;
+        for(let i=1;i<=n;i++){cx+=a;cy+=b;if(cx<0||cx>6||cy<0||cy>8||on.has(cx+','+cy)){good=false;break}
+          const back=(cx-a)+','+(cy-b);if([[1,0],[-1,0],[0,1],[0,-1]].some(([p,q])=>{const c=(cx+p)+','+(cy+q);return c!==back&&(on.has(c)||add.includes(c))})){good=false;break}
+          add.push(cx+','+cy)}
+        if(!good)continue;add.forEach(c=>{on.add(c);cells.push(c)});x=cx;y=cy;path.push([x,y]);prev=a?'x':'y';done=true;break}
+      if(!done)break;
+      if(cells.length>=21&&cells.length<=27&&prev==='x'&&y>=4&&path.length>=5&&!on.has(x+','+(y-1))){
+        const g=geo({path}),nb=p=>g.pads.filter(q=>q!==p&&hyp(p,q)<C*1.5).length;
+        if(g.pads.length>=50&&g.pads.every(p=>nb(p)>1)&&g.pads.filter(p=>p.near>C*1.5).length>=8)return{path}}
+      if(cells.length>27)break}}
+  return MAPS[Math.random()*MAPS.length|0]}
 function geo(m){ // 由地圖資料算出路線與可放的格子
   const pts=m.path.map(([i,j])=>({x:gx(i),y:gy(j)})),seg=[];let len=0;
   for(let i=1;i<pts.length;i++){const d=hyp(pts[i],pts[i-1]);seg.push({a:pts[i-1],b:pts[i],s:len,d});len+=d}
   const near=p=>Math.min(...seg.map(({a,b})=>{const x=Math.max(Math.min(a.x,b.x),Math.min(Math.max(a.x,b.x),p.x)),y=Math.max(Math.min(a.y,b.y),Math.min(Math.max(a.y,b.y),p.y));return Math.hypot(p.x-x,p.y-y)}));
   const pads=[],home=pts.at(-1);
   for(let j=0;j<12;j++)for(let i=0;i<7;i++){const p={i,j,x:gx(i),y:gy(j),what:null};p.near=near(p);
-    if(p.near>60&&!(p.x===home.x&&p.y===home.y-C)&&!m.deco.some(d=>d[0]===i&&d[1]===j))pads.push(p)}
+    if(p.near>60&&!(p.x===home.x&&p.y===home.y-C))pads.push(p)}
   return{m,pts,seg,len,pads,home}}
 const settle=u=>{const l=S.pads.filter(p=>!p.what);if(!l.length)return false;const p=l.find(p=>p.i===u.pad.i&&p.j===u.pad.j)||l.reduce((a,b)=>hyp(b,u)<hyp(a,u)?b:a);u.pad=p;u.x=p.x;u.y=p.y;p.what=u;return true};
 function swapMap(m){
   if(S.units.length>40)mergeAll();
   // 換地圖：夥伴和罐子留在原地或最近的空格，怪照比例換位置
-  const L=S.len;Object.assign(S,geo(m));S.units=[...S.units].sort((a,b)=>b.lv-a.lv).filter(u=>{u.rest=CFG.landPause;return settle(u)});S.jars=S.jars.filter(settle); // 新地圖站不下時，先保留等級高的
+  const L=S.len;Object.assign(S,geo(m));S.seed=Math.random()*1e5|0;S.units=[...S.units].sort((a,b)=>b.lv-a.lv).filter(u=>{u.rest=CFG.landPause;return settle(u)});S.jars=S.jars.filter(settle); // 新地圖站不下時，先保留等級高的
   for(const e of S.foes){e.d*=S.len/L;Object.assign(e,where(e.d))}S.shots=[];S.warn=[];S.undo=null;drag=null;bg=null}
 function start(n,team,run){
   if(run)team=run.team;
   team=(team||save.team||[]).filter(t=>TYPES[t]);if(team.length!==3)team=ORDER.slice(0,3);
-  const mode=run?.mode||(run?'hard':modeOf()),st=n===EN?{...ENDLESS,...MODES[mode]}:STAGES[n],mp=geo(MAPS[st.endless?st.maps[Math.min(4,Math.floor((run?.wave||0)/20))]:st.map]),{pads}=mp;
+  const mode=run?.mode||(run?'hard':modeOf()),st=n===EN?{...ENDLESS,...MODES[mode]}:STAGES[n],mp=geo(st.endless?(run?.map?{path:run.map}:randomMap()):MAPS[st.map]),{pads}=mp;
   S={n,st,mode,...mp,team,mod:MOD(),picks:[],ev:null,choice:null,warn:[],born:[],seal:0,note:null,seen:{},last:'',base:1,cap:5,shots:[],units:[],jars:[],foes:[],fx:[],t:0,life:CFG.life,wave:0,queue:[],next:n?9:16,opened:0,bag:[],jarT:0,over:null,shake:0,tut:n===0&&!save.stars[0]?0:9,banner:null,boss:null};
   // 起始夥伴放在最靠近罐子區的空格
   const far=pads.filter(p=>p.near>C*1.5).sort((a,b)=>hyp(a,{x:360,y:gy(9)})-hyp(b,{x:360,y:gy(9)}));
@@ -1109,8 +1127,9 @@ function start(n,team,run){
 }
 const addUnit=(type,lv,pad,rest=.5)=>{const u={type,lv,pad,x:pad.x,y:pad.y,a:rnd(TAU),rest,pop:1,k:rnd(9),cool:.3,cd:3,aim:-Math.PI/2,haste:0};pad.what=u;S.units.push(u);return u};
 const putJar=(type,lv,hp,pad,q)=>{const j={jar:true,type,lv,hp,max:hp,pad,x:pad.x,y:pad.y,r:lv-S.base>1?40:33,q,hit:0,pop:1};pad.what=j;S.jars.push(j)};
-const spot=()=>{ // 散落各地：隨機抽 7 格，挑離其他罐子最遠的
-  const free=S.pads.filter(p=>!p.what),pickN=Array.from({length:7},()=>free[Math.random()*free.length|0]).filter(Boolean);
+const room=p=>S.pads.filter(q=>q!==p&&!q.what?.jar&&hyp(p,q)<C*1.5).length; // 旁邊能站人的格子數
+const spot=()=>{ // 散落各地：隨機抽 7 格，挑離其他罐子最遠的；旁邊至少要有兩格能站人
+  const all=S.pads.filter(p=>!p.what),ok=all.filter(p=>room(p)>1),free=ok.length?ok:all,pickN=Array.from({length:7},()=>free[Math.random()*free.length|0]).filter(Boolean);
   const gap=p=>Math.min(900,...S.jars.map(j=>hyp(j,p)));return pickN.length?pickN.reduce((a,b)=>gap(b)>gap(a)?b:a):null};
 function newJar(cheap){
   const at=spot();if(!at)return;
@@ -1127,7 +1146,7 @@ function tier(n){
   const b=1+Math.floor((n-1)/10);if(b<=S.base)return false;const d=b-S.base;S.base=b;S.cap=b+4;
   for(const u of S.units)if(u.lv<b){u.lv=b;u.pop=1}
   for(const j of S.jars){j.lv+=d;j.hp*=CFG.lvPower**d;j.max*=CFG.lvPower**d}return true}
-const keep=()=>{save.run={mode:S.mode,team:S.team,wave:S.wave,life:S.life,opened:S.opened,picks:S.picks,seen:S.seen,units:S.units.map(u=>[u.type,u.lv,u.pad.i,u.pad.j])};store()};
+const keep=()=>{save.run={mode:S.mode,map:S.m.path,team:S.team,wave:S.wave,life:S.life,opened:S.opened,picks:S.picks,seen:S.seen,units:S.units.map(u=>[u.type,u.lv,u.pad.i,u.pad.j])};store()};
 const store=()=>{try{localStorage.setItem('jamjar-save',JSON.stringify(save))}catch{}};
 const offer=()=>{S.choice=DEALS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3);drag=null;showPick()};
 function choosePick(i){const k=S.choice?.[i];if(k==null)return;S.choice=null;S.picks.push(k);DEALS[k].f(S.mod);DEALS[k].once?.();snd('merge');showPick()}
@@ -1135,7 +1154,7 @@ const best=m=>save.bests?.[m]||(m==='hard'&&save.best)||0,record=w=>{(save.bests
 function endlessWave(st){
   if(S.wave>0){record(S.wave);keep()}
   const n=++S.wave,up=tier(n),m=Math.min(n,14),M=S.mod,calm0=n<4;S.queue=[];S.ev=null;
-  const moved=n>1&&n%20===1;if(moved)swapMap(MAPS[st.maps[Math.min(4,(n-1)/20|0)]]);
+  const moved=n>1&&n%20===1;if(moved)swapMap(randomMap());
   if(n>1&&n%10===1)offer();
   const h=st.hp*st.ramp**Math.min(n-1,9)*(n>10?(CFG.lvPower**.1*st.k)**(n-10)*st.k2**Math.max(0,n-42):1)*M.foeHp,hole=n>st.hole2;
   let at=.5,c0=0;const E0=()=>S.ev||{},news=k=>{if(NEWS[k]&&!S.seen[k]){S.seen[k]=1;S.note={t:NEWS[k],s:6}}};
@@ -1313,7 +1332,7 @@ const rr=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fi
 let FD=.016,bg=null,top=[]; // top：數字與等級，最後才畫，不會被擋住
 function ground(){ // 不會動的背景只畫一次
   bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const keep=g,G=bg.getContext('2d');G.scale(cv.width/W,cv.width/W);
-  let s=S.n*77+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  let s=(S.seed||S.n*77)+5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   G.fillStyle='#a9d86e';G.fillRect(0,0,W,H);
   for(let i=0;i<26;i++){G.fillStyle=i%2?'#b5e07b':'#9dce62';G.beginPath();G.ellipse(r()*W,r()*H,60+r()*90,30+r()*40,0,0,TAU);G.fill()}
   for(let i=0;i<70;i++){const x=r()*W,y=r()*H;G.strokeStyle='#86b94d';G.lineWidth=3;G.lineCap='round';G.beginPath();G.moveTo(x-5,y-7);G.lineTo(x,y);G.lineTo(x+5,y-8);G.stroke()}
@@ -1372,7 +1391,6 @@ function render(){
   g.save();g.translate(0,OY);
   if(S.shake>0&&!calm)g.translate(rnd(8,-8)*S.shake,rnd(8,-8)*S.shake);
   const list=[];
-  S.m.deco.forEach(([i,j],n)=>list.push([gy(j)+30,()=>{oval(gx(i),gy(j)+36,36,11,'#3d5a1e44');spr(n%2?'bush':'tree',gx(i),gy(j)+42,n%2?70:96,{foot:true})}]));
   { // 蛋糕屋屋頂擋住的那一格種上草莓叢，一看就知道不能放
     const h=S.home,y=h.y-C;if(!S.seg.some(q=>Math.min(q.a.x,q.b.x)<=h.x&&Math.max(q.a.x,q.b.x)>=h.x&&Math.min(q.a.y,q.b.y)<=y&&Math.max(q.a.y,q.b.y)>=y))for(const d of[-34,34]){oval(h.x+d,y+34,20,7,'#3d5a1e44');spr('bush',h.x+d,y+38,46,{foot:true})}}
   spr('hole',S.pts[0].x,S.pts[0].y,118);
@@ -1461,7 +1479,7 @@ const ui=()=>view(S?'play':'menu');
 const about=t=>{const T=TYPES[t];return`<b>${T.name}・${T.role}</b>${T.desc}<br><b>5 級技能 ${T.skill}</b>${T.sd}`};
 const cast=(el,on,cls)=>$(el).innerHTML=ORDER.map(t=>`<button data-t="${t}" aria-pressed="${on.includes(t)}" aria-label="${TYPES[t].name}">${face(t,1,cls)}<span>${TYPES[t].name}</span></button>`).join('');
 function menu(){S=null;drag=null;ui();$('stages').innerHTML=STAGES.slice(0,EN).map((s,i)=>{const open=!i||save.stars[i-1];return`<button data-s="${i}" ${open?'':'disabled'}><b>${i+1}　${s.name}</b><span>${s.diff}<i aria-label="${save.stars[i]||0} 顆星">${open?star(save.stars[i]||0):'未解鎖'}</i></span></button>`}).join('');
-  $('eb').textContent=save.run?`進行中：${MODES[save.run.mode||'hard'].label} 第 ${save.run.wave+1} 波`:Object.keys(MODES).some(best)?'最佳：'+Object.keys(MODES).filter(best).map(m=>`${MODES[m].label} ${best(m)} 波`).join('、'):'換地圖、特殊波次、會出招的 Boss';cast('cast',['sheep'],44);$('castp').innerHTML=about('sheep')}
+  $('eb').textContent=save.run?`進行中：${MODES[save.run.mode||'hard'].label} 第 ${save.run.wave+1} 波`:Object.keys(MODES).some(best)?'最佳：'+Object.keys(MODES).filter(best).map(m=>`${MODES[m].label} ${best(m)} 波`).join('、'):'隨機地圖、特殊波次、會出招的 Boss';cast('cast',['sheep'],44);$('castp').innerHTML=about('sheep')}
 /* 出戰前從 8 位選 3 位；這一局的罐子和合併只會出現這 3 位 */
 function choose(n){
 
@@ -1510,7 +1528,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-t0)/1000,dt=Math.min
   if(!paused){step(dt);S.shake-=dt;if(S.banner&&(S.banner.s-=dt)<0)S.banner=null;if(S.undo&&(S.undo.s-=dt)<0)S.undo=null;for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f.t<f.d)}
   render()}
 menu();requestAnimationFrame(frame);
-window.JAM={start,step,drop,range,total,menu,ORDER,dismiss,undo,mergeAll,EN,MODES,setMode:m=>save.mode=m,pick:choosePick,DEALS,EVENTS,get S(){return S},CFG,STAGES,TYPES,reach,power,pause:v=>paused=v};
+window.JAM={start,step,drop,range,total,menu,ORDER,dismiss,undo,mergeAll,randomMap,geo,EN,MODES,setMode:m=>save.mode=m,pick:choosePick,DEALS,EVENTS,get S(){return S},CFG,STAGES,TYPES,reach,power,pause:v=>paused=v};
 }
 </script>
 </body></html>
