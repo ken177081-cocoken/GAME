@@ -1516,12 +1516,6 @@ function geo(m){ // 由地圖資料算出路線與可放的格子
   for(let j=0;j<12;j++)for(let i=0;i<7;i++){const p={i,j,x:gx(i),y:gy(j),what:null};p.near=near(p);
     if(p.near>60&&!(p.x===home.x&&p.y===home.y-C))pads.push(p)}
   return{m,pts,seg,len,pads,home}}
-const settle=u=>{const l=S.pads.filter(p=>!p.what);if(!l.length)return false;const p=l.find(p=>p.i===u.pad.i&&p.j===u.pad.j)||l.reduce((a,b)=>hyp(b,u)<hyp(a,u)?b:a);u.pad=p;u.x=p.x;u.y=p.y;p.what=u;return true};
-function swapMap(m){
-  if(S.units.length>40)mergeAll();
-  // 換地圖：夥伴和罐子留在原地或最近的空格，怪照比例換位置
-  const L=S.len;Object.assign(S,geo(m));S.seed=Math.random()*1e5|0;S.units=[...S.units].sort((a,b)=>b.lv-a.lv).filter(u=>{u.rest=CFG.landPause;return settle(u)});S.jars=S.jars.filter(settle); // 新地圖站不下時，先保留等級高的
-  for(const e of S.foes){e.d*=S.len/L;Object.assign(e,where(e.d))}S.shots=[];S.warn=[];S.undo=null;drag=null;bg=null}
 function start(n,team,run){
   if(run)team=run.team;
   team=(team||save.team||[]).filter(t=>TYPES[t]);if(team.length!==3)team=ORDER.slice(0,3);
@@ -1568,7 +1562,6 @@ const best=m=>save.bests?.[m]||(m==='hard'&&save.best)||0,record=w=>{(save.bests
 function endlessWave(st){
   if(S.wave>0){record(S.wave);keep()}
   const n=++S.wave,up=tier(n),m=Math.min(n,14),M=S.mod,calm0=n<4;S.queue=[];S.ev=null;
-  const moved=n>1&&n%20===1;if(moved)swapMap(randomMap());
   if(n>1&&n%10===1)offer();
   const h=st.hp*st.ramp**Math.min(n-1,9)*(n>10?(CFG.lvPower**.1*st.k)**(n-10)*st.k2**Math.max(0,n-42):1)*M.foeHp;
   let at=.5;const E0=()=>S.ev||{},news=k=>{if(NEWS[k]&&!S.seen[k]){S.seen[k]=1;S.note={t:NEWS[k],s:6}}};
@@ -1584,7 +1577,7 @@ function endlessWave(st){
   const pool=Object.keys(P).filter(k=>n>=P[k][0]+(P[k][0]>4?st.late:0)&&k!==S.last),pickK=()=>pool.splice(Math.random()*pool.length|0,1)[0];
   if(S.ev?.only)add(S.ev.only,P[S.ev.only][1]*1.4,.7);
   else{const a=n===1?'blob':pickK();S.last=a;add(a,P[a][1],P[a][2]);if(n>3){const b=pickK();add(b,P[b][1]*.6,P[b][2])}if(n>35){const c=pickK();add(c,P[c][1]*.5,P[c][2])}}
-  S.next=at+6.5;say(moved?'換地圖了！':S.ev?S.ev.n+'！':up?`等級上限 ${S.cap}！`:n===51?'突破 50 波！':`第 ${n} 波`,moved||S.ev||up?2.2:1.5);snd(up?'win':'wave')}
+  S.next=at+6.5;say(S.ev?S.ev.n+'！':up?`等級上限 ${S.cap}！`:n===51?'突破 50 波！':`第 ${n} 波`,S.ev||up?2.2:1.5);snd(up?'win':'wave')}
 function nextWave(){
   if(S.st.endless)return endlessWave(S.st);
   const {st}=S,n=++S.wave,h=st.hp*st.grow**(n-1);S.queue=[];
